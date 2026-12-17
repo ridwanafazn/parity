@@ -1,0 +1,138 @@
+import { OrbitControls } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useRef, type ComponentRef } from 'react'
+import type { Group } from 'three'
+import { BODY_HEX, STICKER_HEX } from '../cube/colors'
+import { FACELETS, moveGeometry, type Face, type Move, type State } from '../cube/model'
+import { Button } from './Button'
+
+function stickerRotation([x, y, z]: number[]): [number, number, number] {
+  if (y) return [(-y * Math.PI) / 2, 0, 0]
+  if (x) return [0, (x * Math.PI) / 2, 0]
+  return [0, z < 0 ? Math.PI : 0, 0]
+}
+
+const CUBIES = [-1, 0, 1].flatMap((x) =>
+  [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as [number, number, number])),
+)
+
+/** Animasi satu gerakan, dimulai dari `state`. Ganti `id` untuk memutar ulang. */
+export type Animation = { move: Move; id: string; durationMs: number; /** Jeda sebelum mulai berputar, default 250 ms. */ delayMs?: number }
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Panah lengkung penunjuk arah putar, pengganti animasi saat gerakan dikurangi. */
+function Arrow({ move, color }: { move: Move; color: string }) {
+  const { axis, layers, dir } = moveGeometry(move.base)
+  const sign = dir * (move.turns === 3 ? -1 : 1)
+  const side = layers.length === 3 ? 1 : Math.sign(layers.reduce((a, b) => a + b, 0))
+  const radius = side ? 1.15 : 2.4
+  const arc = Math.PI * (move.turns === 2 ? 1.5 : 0.9)
+  const at: [number, number, number] = [0, 0, 0]
+  at[axis] = side * 1.75
+  const facing: [number, number, number] = axis === 0 ? [0, Math.PI / 2, 0] : axis === 1 ? [-Math.PI / 2, 0, 0] : [0, 0, 0]
+  // Titik tengah busur diletakkan di bagian yang menghadap kamera bawaan.
+  const middle = [(Math.PI * 3) / 4, -Math.PI / 2, Math.PI / 2][axis]
+  const material = <meshBasicMaterial color={color} depthTest={false} transparent />
+  return (
+    <group position={at} rotation={facing}>
+      <group rotation={[0, 0, middle - (sign * arc) / 2]}>
+      <group scale={[1, sign, 1]}>
+        <mesh renderOrder={10}>
+          <torusGeometry args={[radius, 0.07, 10, 64, arc]} />
+          {material}
+        </mesh>
+        <mesh renderOrder={10} position={[radius * Math.cos(arc), radius * Math.sin(arc), 0]} rotation={[0, 0, arc]}>
+          <coneGeometry args={[0.26, 0.5, 20]} />
+          {material}
+        </mesh>
+      </group>
+      </group>
+    </group>
+  )
+}
+
+function Cube({ state, unset, ink, animation }: { state: State; unset: string; ink: string; animation?: Animation }) {
+  const group = useRef<Group>(null)
+  const elapsed = useRef(0)
+  const invalidate = useThree((s) => s.invalidate)
+  const geo = animation && moveGeometry(animation.move.base)
+  const angle = geo ? (geo.dir * Math.PI * (animation.move.turns === 3 ? -1 : animation.move.turns)) / 2 : 0
+
+  const id = animation?.id
+  const delay = (animation?.delayMs ?? 250) / 1000
+  useLayoutEffect(() => {
+    // Jeda singkat sebelum berputar, supaya mata sempat melihat posisi awalnya.
+    elapsed.current = -delay
+    group.current?.rotation.set(0, 0, 0)
+    invalidate()
+  }, [id, delay, invalidate])
+
+  useFrame((_, delta) => {
+    if (!group.current || !geo || !animation) return
+    elapsed.current += Math.min(delta, 1 / 30)
+    // Gerakan yang dipandu diam di posisi awal (dengan panah), gerakan pengguna langsung jadi.
+    const t = reducedMotion() ? (animation.delayMs === 0 ? 1 : 0) : Math.min(1, Math.max(0, (elapsed.current * 1000) / animation.durationMs))
+    const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+    group.current.rotation.set(0, 0, 0)
+    group.current.rotation[(['x', 'y', 'z'] as const)[geo.axis]] = angle * eased
+    if (t < 1 && !reducedMotion()) invalidate()
+  })
+
+  const moving = (pos: number[]) => !!geo && geo.layers.includes(pos[geo.axis])
+  const cubie = (p: [number, number, number]) => (
+    <mesh key={p.join()} position={p}>
+      <boxGeometry args={[0.98, 0.98, 0.98]} />
+      <meshLambertMaterial color={BODY_HEX} />
+    </mesh>
+  )
+  const sticker = (i: number) => {
+    const { pos, normal } = FACELETS[i]
+    return (
+      <mesh
+        key={i}
+        position={pos.map((v, k) => v + normal[k] * 0.495) as [number, number, number]}
+        rotation={stickerRotation(normal)}
+      >
+        <planeGeometry args={[0.86, 0.86]} />
+        <meshLambertMaterial color={state[i] === '?' ? unset : STICKER_HEX[state[i] as Face]} />
+      </mesh>
+    )
+  }
+  const ids = FACELETS.map((_, i) => i)
+  return (
+    <>
+      {animation && animation.delayMs !== 0 && reducedMotion() && <Arrow move={animation.move} color={ink} />}
+      {CUBIES.filter((p) => !moving(p)).map(cubie)}
+      {ids.filter((i) => !moving(FACELETS[i].pos)).map(sticker)}
+      <group ref={group}>
+        {CUBIES.filter(moving).map(cubie)}
+        {ids.filter((i) => moving(FACELETS[i].pos)).map(sticker)}
+      </group>
+    </>
+  )
+}
+
+export default function CubeView({ state, dark, animation }: { state: State; dark: boolean; animation?: Animation }) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+  return (
+    <div className="relative h-full w-full">
+      <Canvas
+        flat
+        frameloop="demand"
+        camera={{ position: [5.2, 4.4, 6.6], fov: 34 }}
+        className="cursor-grab active:cursor-grabbing"
+        role="img"
+        aria-label="Tampilan 3D rubik"
+      >
+        <ambientLight intensity={2.6} />
+        <directionalLight position={[4, 8, 6]} intensity={0.7} />
+        <Cube state={state} unset={dark ? '#3d3d39' : '#b9b9b2'} ink={dark ? '#f0f0ec' : '#171715'} animation={animation} />
+        <OrbitControls ref={controls} enablePan={false} enableZoom={false} />
+      </Canvas>
+      <Button className="absolute bottom-3 left-4" onClick={() => controls.current?.reset()}>
+        Reset sudut pandang
+      </Button>
+    </div>
+  )
+}

@@ -1,0 +1,97 @@
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { playMark } from './ui/motion'
+import { Resume } from './features/guide/Resume'
+import { GuidePage } from './features/guide/GuidePage'
+import { InputPage } from './features/input/InputPage'
+import { PracticePage } from './features/practice/PracticePage'
+import { GlossaryPage } from './features/glossary/GlossaryPage'
+import { Mark } from './ui/Mark'
+import { MarkTransition } from './ui/MarkTransition'
+import { useStore } from './ui/store'
+
+const PAGES = [
+  { hash: '#/', label: 'Selesaikan' },
+  { hash: '#/latihan', label: 'Latihan' },
+  { hash: '#/glosarium', label: 'Glosarium' },
+]
+
+function useHash() {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener('hashchange', cb)
+      return () => window.removeEventListener('hashchange', cb)
+    },
+    () => window.location.hash,
+  )
+}
+
+export function App() {
+  const hash = useHash()
+  const page = PAGES.find((p) => p.hash === hash.split('?')[0]) ?? PAGES[0]
+  const { theme, toggleTheme, guide } = useStore()
+  const [askResume, setAskResume] = useState(() => !!useStore.getState().guide?.step)
+
+  // Logo motion di setiap pindah halaman. Layout effect, supaya halaman baru tidak sempat terlihat dulu.
+  const shownPage = useRef(page)
+  useLayoutEffect(() => {
+    if (shownPage.current === page) return
+    shownPage.current = page
+    playMark(page.label, true)
+  }, [page])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
+
+  return (
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
+      <header className="flex min-h-14 flex-wrap items-center gap-x-8 gap-y-1 border-b border-border bg-surface px-6 py-2">
+        <span className="flex items-center gap-2 font-semibold">
+          <Mark className="size-6" />
+          Parity
+        </span>
+        <nav aria-label="Utama" className="flex gap-1">
+          {PAGES.map((p) => (
+            <a
+              key={p.hash}
+              href={p.hash}
+              aria-current={p === page ? 'page' : undefined}
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-[current=page]:bg-bg aria-[current=page]:text-text"
+            >
+              {p.label}
+            </a>
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
+          className="ml-auto grid size-10 place-items-center rounded-md border border-border transition-colors duration-150 hover:border-muted"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {theme === 'dark' ? (
+              <>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+              </>
+            ) : (
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+            )}
+          </svg>
+        </button>
+      </header>
+      {page.hash === '#/glosarium' ? (
+        <GlossaryPage />
+      ) : page.hash === '#/latihan' ? (
+        <PracticePage key={hash} />
+      ) : guide && askResume ? (
+        <Resume onContinue={() => setAskResume(false)} />
+      ) : guide ? (
+        <GuidePage guide={guide} />
+      ) : (
+        <InputPage />
+      )}
+      <MarkTransition />
+    </div>
+  )
+}

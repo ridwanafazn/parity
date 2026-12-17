@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Parity">
+  <rect width="128" height="128" rx="28" fill="#171715"/>
+  <g transform="translate(64 64) scale(0.8) translate(-64 -64)" fill="#F7F7F3" stroke="#F7F7F3" stroke-width="7" stroke-linejoin="round">
+    <path d="M64.00 25.79L90.34 41.00L64.00 56.21L37.66 41.00Z"/>
+    <path d="M30.91 52.69L57.25 67.90L57.25 98.31L30.91 83.10Z"/>
+    <path d="M70.75 67.90L97.09 52.69L97.09 63.78L70.75 78.99Z"/>
+  </g>
+</svg>

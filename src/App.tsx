@@ -45,18 +45,18 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <header className="flex min-h-14 flex-wrap items-center gap-x-8 gap-y-1 border-b border-border bg-surface px-6 py-2">
+      <header className="flex min-h-14 flex-wrap items-center gap-x-8 gap-y-1 border-b border-border bg-surface px-4 py-2 sm:px-6">
         <span className="flex items-center gap-2 font-semibold">
           <Mark className="size-6" />
           Parity
         </span>
-        <nav aria-label="Utama" className="flex gap-1">
+        <nav aria-label="Utama" className="order-last -mx-1 flex w-full gap-1 sm:order-none sm:mx-0 sm:w-auto">
           {PAGES.map((p) => (
             <a
               key={p.hash}
               href={p.hash}
               aria-current={p === page ? 'page' : undefined}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-[current=page]:bg-bg aria-[current=page]:text-text"
+              className="flex-1 rounded-md px-3 py-2 text-center text-sm font-medium sm:flex-none text-muted transition-colors duration-150 hover:text-text aria-[current=page]:bg-bg aria-[current=page]:text-text"
             >
               {p.label}
             </a>

@@ -153,13 +153,13 @@ export function GuidePage({ guide }: { guide: Guide }) {
           })}
         </ol>
 
-        <div className="h-[360px] lg:h-auto lg:min-h-0 lg:flex-1">
+        <div className="h-[min(240px,34dvh)] sm:h-[360px] lg:h-auto lg:min-h-0 lg:flex-1">
           <Suspense fallback={<p className="grid h-full place-items-center text-muted">Memuat kubus 3D…</p>}>
             <CubeView state={states[i]} dark={theme === 'dark'} animation={animation} />
           </Suspense>
         </div>
 
-        <div className="border-t border-border bg-surface px-6 py-4">
+        <div className="border-t border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
           {atCheckpoint ? (
             <div className="py-4" role="status">
               <h2 className="text-[28px] font-semibold tracking-tight">Tahap {stage - 1} selesai: {stages[stage - 2].name}</h2>
@@ -176,9 +176,9 @@ export function GuidePage({ guide }: { guide: Guide }) {
             </div>
           ) : step && chunk ? (
             <>
-              <div className="flex min-h-[76px] items-center gap-5" aria-live="polite">
-                <span className="w-[104px] shrink-0 text-[72px] font-semibold leading-none tabular-nums">{step.move}</span>
-                <p className="text-pretty text-xl font-medium">{sentence(step.move)}</p>
+              <div className="flex min-h-[64px] items-center gap-3 sm:min-h-[76px] sm:gap-5" aria-live="polite">
+                <span className="w-[72px] shrink-0 text-[48px] font-semibold leading-none tabular-nums sm:w-[104px] sm:text-[72px]">{step.move}</span>
+                <p className="text-pretty text-base font-medium sm:text-xl">{sentence(step.move)}</p>
               </div>
               <ol className="mt-2 flex gap-1 overflow-x-auto pb-1" aria-label="Gerakan dalam langkah ini">
                 {chunk.moves.map((m, k) => (
@@ -206,14 +206,14 @@ export function GuidePage({ guide }: { guide: Guide }) {
             </div>
           )}
 
-          {!atCheckpoint && <div className="mt-3 flex flex-wrap items-center gap-2">
+          {!atCheckpoint && <div className="sticky bottom-0 -mx-4 mt-2 flex flex-wrap items-center gap-2 bg-surface px-4 py-2 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-3 lg:p-0">
             <Button disabled={i === 0} onClick={() => setStep(i - 1)} aria-keyshortcuts="ArrowLeft">Mundur</Button>
             {done ? (
               <Button className="!border-primary !bg-primary text-on-primary" onClick={finish}>Selesaikan rubik lain</Button>
             ) : (
               <>
                 <Button onClick={() => setReplay((n) => n + 1)} aria-keyshortcuts="R">Putar ulang</Button>
-                <Button className="min-w-40 !border-primary !bg-primary text-on-primary" onClick={() => setStep(i + 1)} aria-keyshortcuts="Space ArrowRight">
+                <Button className="min-w-28 flex-1 !border-primary !bg-primary text-on-primary sm:min-w-40 sm:flex-none" onClick={() => setStep(i + 1)} aria-keyshortcuts="Space ArrowRight">
                   Lanjut <span className="ml-2 font-normal opacity-70">Spasi</span>
                 </Button>
                 <label className="ml-auto flex items-center gap-2 text-sm text-muted">

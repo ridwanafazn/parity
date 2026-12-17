@@ -166,18 +166,18 @@ export function Session({ drill, mode, onNew, onRepeat, onExit }: Props) {
   return (
     <main className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section className="flex min-w-0 flex-col lg:min-h-0">
-        <div className="h-[360px] lg:h-auto lg:min-h-0 lg:flex-1">
+        <div className="h-[min(240px,34dvh)] sm:h-[360px] lg:h-auto lg:min-h-0 lg:flex-1">
           <Suspense fallback={<p className="grid h-full place-items-center text-muted">Memuat kubus 3D…</p>}>
             <CubeView state={shown} dark={theme === 'dark'} animation={animation} />
           </Suspense>
         </div>
-        <div className="border-t border-border bg-surface px-6 py-4">
+        <div className="border-t border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
           {guided ? (
             guided.move ? (
               <>
-                <div className="flex min-h-[76px] items-center gap-5" aria-live="polite">
-                  <span className="w-[104px] shrink-0 text-[72px] font-semibold leading-none tabular-nums">{guided.move}</span>
-                  <p className="text-pretty text-xl font-medium">{sentence(guided.move)}</p>
+                <div className="flex min-h-[64px] items-center gap-3 sm:min-h-[76px] sm:gap-5" aria-live="polite">
+                  <span className="w-[72px] shrink-0 text-[48px] font-semibold leading-none tabular-nums sm:w-[104px] sm:text-[72px]">{guided.move}</span>
+                  <p className="text-pretty text-base font-medium sm:text-xl">{sentence(guided.move)}</p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Button disabled={guided.index === 0} onClick={() => guided.set(guided.index - 1)}>Mundur</Button>
@@ -213,7 +213,7 @@ export function Session({ drill, mode, onNew, onRepeat, onExit }: Props) {
             <div className="flex min-h-[128px] flex-col gap-2">
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 {[PAD, EXTRA].map((rows, g) => (
-                  <div key={g} className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rows[0].length}, 44px)` }}>
+                  <div key={g} className={`grid w-full gap-1.5 sm:w-auto ${g ? 'grid-cols-3 sm:grid-cols-[repeat(3,44px)]' : 'grid-cols-4 sm:grid-cols-[repeat(8,44px)]'}`}>
                     {rows.flat().map((m) => (
                       <Button key={m} className="!h-11 !px-0 !text-base !font-semibold tabular-nums" onClick={() => play(m)} aria-label={sentence(m)} title={sentence(m)}>
                         {m}
@@ -224,7 +224,7 @@ export function Session({ drill, mode, onNew, onRepeat, onExit }: Props) {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Button disabled={history.length < 2} onClick={undo} aria-keyshortcuts="Backspace">Urungkan</Button>
-                <p className="text-xs text-muted">Keyboard: tekan hurufnya, tambah Shift untuk tanda ', dua kali untuk 2. Gerakan r dan f (dua lapis) pakai tombol di atas.</p>
+                <p className="hidden text-xs text-muted sm:block">Keyboard: tekan hurufnya, tambah Shift untuk tanda ', dua kali untuk 2. Gerakan r dan f (dua lapis) pakai tombol di atas.</p>
               </div>
             </div>
           ) : (
@@ -265,7 +265,7 @@ export function Session({ drill, mode, onNew, onRepeat, onExit }: Props) {
                     if (e.detail > 0) e.currentTarget.blur()
                     openHelp(value)
                   }}
-                  className="h-8 rounded-md px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-bg aria-pressed:text-text"
+                  className="h-8 rounded-md px-2 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-bg aria-pressed:text-text sm:px-3"
                 >
                   {label}
                 </button>

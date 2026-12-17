@@ -118,7 +118,7 @@ export function InputPage() {
           <Status state={cube} validation={result} />
           {result.ok && cube !== SOLVED && (
             <div className="flex w-full max-w-[640px] flex-wrap items-end gap-3">
-              <div className="min-w-[300px] flex-1"><MethodPicker /></div>
+              <div className="w-full flex-1 sm:w-auto sm:min-w-[300px]"><MethodPicker /></div>
               <Button className={`${primary} !h-[54px]`} onClick={() => begin(cube)}>Mulai panduan</Button>
             </div>
           )}

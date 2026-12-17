@@ -1,7 +1,7 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type ComponentRef } from 'react'
-import type { Group } from 'three'
+import type { Group, PerspectiveCamera } from 'three'
 import { BODY_HEX, STICKER_HEX } from '../cube/colors'
 import { FACELETS, moveGeometry, type Face, type Move, type State } from '../cube/model'
 import { Button } from './Button'
@@ -113,6 +113,22 @@ function Cube({ state, unset, ink, animation }: { state: State; unset: string; i
   )
 }
 
+const FOV = 34
+
+/** Sudut pandang kamera itu vertikal. Di area yang lebih tinggi daripada lebar, lebarkan supaya kubus tetap utuh. */
+function FitToWidth() {
+  const { camera, size, invalidate } = useThree()
+  useLayoutEffect(() => {
+    const cam = camera as PerspectiveCamera
+    const aspect = size.width / size.height
+    const half = Math.tan((FOV * Math.PI) / 360) / Math.min(1, aspect)
+    cam.fov = (Math.atan(half) * 360) / Math.PI
+    cam.updateProjectionMatrix()
+    invalidate()
+  }, [camera, size, invalidate])
+  return null
+}
+
 export default function CubeView({ state, dark, animation }: { state: State; dark: boolean; animation?: Animation }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   return (
@@ -120,17 +136,18 @@ export default function CubeView({ state, dark, animation }: { state: State; dar
       <Canvas
         flat
         frameloop="demand"
-        camera={{ position: [5.2, 4.4, 6.6], fov: 34 }}
+        camera={{ position: [5.2, 4.4, 6.6], fov: FOV }}
         className="cursor-grab active:cursor-grabbing"
         role="img"
         aria-label="Tampilan 3D rubik"
       >
+        <FitToWidth />
         <ambientLight intensity={2.6} />
         <directionalLight position={[4, 8, 6]} intensity={0.7} />
         <Cube state={state} unset={dark ? '#3d3d39' : '#b9b9b2'} ink={dark ? '#f0f0ec' : '#171715'} animation={animation} />
         <OrbitControls ref={controls} enablePan={false} enableZoom={false} />
       </Canvas>
-      <Button className="absolute bottom-3 left-4" onClick={() => controls.current?.reset()}>
+      <Button className="absolute bottom-2 left-3 max-sm:!h-8 max-sm:!px-2 max-sm:!text-xs sm:bottom-3 sm:left-4" onClick={() => controls.current?.reset()}>
         Reset sudut pandang
       </Button>
     </div>

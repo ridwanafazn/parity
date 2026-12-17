@@ -188,13 +188,13 @@ export function GlossaryPage() {
       </section>
 
       {tab !== 'Istilah' && (
-        <aside className="order-first flex flex-col border-b border-border bg-surface lg:order-none lg:min-h-0 lg:border-b-0 lg:border-l">
-          <div className="h-[300px] lg:h-auto lg:min-h-0 lg:flex-1">
+        <aside className="sticky top-0 z-10 order-first flex flex-col border-b border-border bg-surface lg:static lg:order-none lg:min-h-0 lg:border-b-0 lg:border-l">
+          <div className="h-[min(200px,28dvh)] sm:h-[280px] lg:h-auto lg:min-h-0 lg:flex-1">
             <Suspense fallback={<p className="grid h-full place-items-center text-muted">Memuat kubus 3D…</p>}>
               <CubeView state={states[Math.min(play.step, states.length - 1)]} dark={theme === 'dark'} animation={animation} />
             </Suspense>
           </div>
-          <div className="min-h-[150px] border-t border-border px-6 py-4" aria-live="polite">
+          <div className="border-t border-border px-4 py-3 sm:px-6 sm:py-4 lg:min-h-[150px]" aria-live="polite">
             {play.alg ? (
               <>
                 <p className="text-sm font-medium">{play.title}</p>
@@ -213,8 +213,8 @@ export function GlossaryPage() {
             ) : (
               <>
                 <div className="flex items-center gap-5">
-                  <span className="min-w-[72px] text-[56px] font-semibold leading-none">{play.title}</span>
-                  <p className="text-pretty text-lg font-medium">{sentence(play.title)}</p>
+                  <span className="min-w-[56px] text-[40px] font-semibold leading-none sm:min-w-[72px] sm:text-[56px]">{play.title}</span>
+                  <p className="text-pretty text-sm font-medium sm:text-lg">{sentence(play.title)}</p>
                 </div>
                 <Button className="mt-3" onClick={() => show(play.title, play.moves, false)}>Putar ulang</Button>
               </>

@@ -4,7 +4,7 @@ Diperbarui 20 Desember 2026. Untuk siapa pun (atau sesi Claude berikutnya) yang 
 
 ## Status singkat
 
-Semua milestone M1 sampai M6 selesai, sudah di-deploy, repo publik, dan sudah masuk portofolio. Tidak ada pekerjaan yang setengah jalan. 376 test lolos.
+Semua milestone M1 sampai M6 selesai, sudah di-deploy, repo publik, dan sudah masuk portofolio. Tidak ada pekerjaan yang setengah jalan. 508 test lolos. Glosarium (notasi, istilah, gambar kasus, F2L) dan tawaran saat rubik sudah selesai dilengkapi 20 Desember 2026, sudah di-deploy.
 
 Satu-satunya risiko besar yang tersisa: **scan webcam belum pernah diuji dengan rubik fisik**. Pengujian memakai kamera simulasi.
 
@@ -38,7 +38,7 @@ Satu-satunya risiko besar yang tersisa: **scan webcam belum pernah diuji dengan 
 ## Cara memeriksa cepat
 
 ```bash
-npm test          # 376 test, sekitar 3 menit
+npm test          # 508 test, sekitar 3 menit
 npm run build     # type-check + build
 ```
 

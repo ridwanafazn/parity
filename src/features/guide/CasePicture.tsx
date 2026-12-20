@@ -32,9 +32,9 @@ function TopView({ state, label }: { state: State; label: string }) {
 }
 
 /** Hanya stiker milik pasangan F2L (dan center) yang diwarnai. */
-function pairOnly(state: State): State {
+function pairOnly(state: State, side: 'R' | 'L'): State {
   const f = state[OFF.F + 4]
-  const r = state[OFF.R + 4]
+  const r = state[OFF[side] + 4]
   const wanted = new Set([['U', f, r].sort().join(''), [f, r].sort().join('')])
   return [...state]
     .map((s, i) => {
@@ -45,15 +45,19 @@ function pairOnly(state: State): State {
     .join('')
 }
 
+/** 'slot' = pasangan di slot depan, 'oll' = hanya stiker kuning dari atas, 'pll' = semua warna dari atas. */
+export type CaseKind = 'slot' | 'slot-left' | 'oll' | 'pll'
+
 /** Gambar pola kasus. `state` adalah kondisi tepat sebelum algoritmanya dijalankan. */
-export function CasePicture({ name, state }: { name: string; state: State }) {
-  if (name.startsWith('F2L'))
+export function CasePicture({ name, state, kind }: { name: string; state: State; kind?: CaseKind }) {
+  const shown = kind ?? (name.startsWith('F2L') ? 'slot' : name.startsWith('PLL') ? 'pll' : 'oll')
+  if (shown === 'slot' || shown === 'slot-left')
     return (
       <div className="max-w-[230px]">
-        <Net state={pairOnly(state)} label={`Posisi pasangan untuk ${name}`} />
+        <Net state={pairOnly(state, shown === 'slot' ? 'R' : 'L')} label={`Posisi pasangan untuk ${name}`} />
       </div>
     )
-  const orientationOnly = !name.startsWith('PLL')
+  const orientationOnly = shown === 'oll'
   return (
     <TopView
       label={`Pola ${name}, dilihat dari atas`}

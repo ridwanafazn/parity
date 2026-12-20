@@ -312,7 +312,7 @@ Diperbarui 20 Desember 2026. Semua milestone M1 sampai M6 selesai dan sudah di-d
 
 **Hasil terukur**
 
-- 376 test otomatis lolos (6 file).
+- 508 test otomatis lolos (7 file).
 - Solver LBL dan CFOP masing-masing lolos 10.000 scramble acak, tiap tahap mencapai targetnya.
 - Responsif: sapuan 10 tampilan di 7 lebar (320 sampai 1920px) tanpa overflow horizontal, termasuk scanner di 320 dan 375px.
 - Live di Cloudflare Workers (static assets) dengan custom domain `parity.ridwanafazn.my.id`.

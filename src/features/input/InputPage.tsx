@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { applyAlg, EMPTY, randomScramble, SOLVED, type State } from '../../cube/model'
 import { validate, type Validation } from '../../cube/validate'
 import { Button } from '../../ui/Button'
@@ -6,6 +6,7 @@ import { EditableNet, Palette } from '../../ui/EditableNet'
 import { playMark } from '../../ui/motion'
 import { useStore } from '../../ui/store'
 import { METHOD_NAME } from '../../solver'
+import { sentence } from '../guide/content'
 import { Scanner } from '../scan/Scanner'
 
 function MethodPicker() {
@@ -64,7 +65,7 @@ function Status({ state, validation }: { state: State; validation: Validation })
       </h2>
       <p className="mt-1 max-w-[65ch] text-pretty text-muted">
         {solved
-          ? 'Tidak ada yang perlu diselesaikan. Acak dulu rubikmu, atau coba Contoh acak di input manual.'
+          ? 'Tidak ada yang perlu diselesaikan. Acak dulu rubikmu, atau latih satu tahap saja.'
           : validation.ok
             ? 'Rubik ini bisa diselesaikan. Pilih metode, lalu kita pandu satu gerakan setiap kali.'
             : validation.message}
@@ -74,6 +75,35 @@ function Status({ state, validation }: { state: State; validation: Validation })
 }
 
 const primary = '!border-primary !bg-primary text-on-primary'
+
+/** Tawaran saat rubik sudah selesai: urutan acak untuk rubik asli, atau pindah ke Latihan. */
+function SolvedOffer({ onScrambled }: { onScrambled: (state: State) => void }) {
+  const [scramble, setScramble] = useState<string | null>(null)
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {scramble && (
+        <>
+          <p className="text-pretty text-sm">Pegang rubik dengan putih di atas dan hijau di depan, lalu lakukan gerakan ini dari kiri ke kanan.</p>
+          <ol className="flex flex-wrap gap-1" aria-label="Urutan acak">
+            {scramble.split(' ').map((m, k) => (
+              <li key={k} title={sentence(m)} className="grid h-8 min-w-9 place-items-center rounded-md border border-border px-1 text-sm font-semibold tabular-nums">{m}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {scramble ? (
+          <Button className={primary} onClick={() => onScrambled(applyAlg(SOLVED, scramble))}>Sudah diacak, mulai panduan</Button>
+        ) : (
+          <Button className={primary} onClick={() => setScramble(randomScramble(15))}>Acak rubikku</Button>
+        )}
+        <a href="#/latihan" className="inline-flex h-10 items-center rounded-md border border-border bg-surface px-3 text-sm font-medium transition-colors duration-150 hover:border-muted">
+          Ke Latihan
+        </a>
+      </div>
+    </div>
+  )
+}
 
 export function InputPage() {
   const { mode, cube, theme, setCube, paint, startGuide } = useStore()
@@ -89,6 +119,7 @@ export function InputPage() {
         {({ state, validation }) => (
           <>
             <Status state={state} validation={validation} />
+            {state === SOLVED && <SolvedOffer onScrambled={begin} />}
             {validation.ok && state !== SOLVED && (
               <>
                 <MethodPicker />
@@ -116,6 +147,7 @@ export function InputPage() {
         </div>
         <div className="flex min-h-[104px] flex-wrap items-center gap-4 border-t border-border px-6 py-5">
           <Status state={cube} validation={result} />
+          {cube === SOLVED && <SolvedOffer onScrambled={begin} />}
           {result.ok && cube !== SOLVED && (
             <div className="flex w-full max-w-[640px] flex-wrap items-end gap-3">
               <div className="w-full flex-1 sm:w-auto sm:min-w-[300px]"><MethodPicker /></div>

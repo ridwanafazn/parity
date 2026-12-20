@@ -54,6 +54,14 @@ function f2lSetup(n: number): string {
   return f2lPaths.get(n)!
 }
 
+/** Algoritma F2L untuk kasus 1-41, beserta kondisi tepat sebelum dijalankan. */
+export function f2lAlgs(): { n: number; alg: string; state: State }[] {
+  return Array.from({ length: 41 }, (_, i) => {
+    const setup = f2lSetup(i + 1)
+    return { n: i + 1, alg: simplify(invert(setup)), state: applyAlg(HELD, setup) }
+  })
+}
+
 const any = <T>(list: T[], random: () => number) => list[Math.floor(random() * list.length)]
 
 function caseTarget(caseId: string, random: () => number): State {

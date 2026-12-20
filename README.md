@@ -18,7 +18,7 @@ Bahasa antarmuka: Indonesia. Tema: light dan dark. Semua berjalan di browser, ta
 - **Guide 3D.** Kubus yang bisa di-drag, gerakan besar dengan kalimat biasa, alasan tiap algoritma, kontrol mundur, ulang, dan kecepatan. Keyboard: `Spasi` atau `→` maju, `←` mundur, `R` ulang animasi.
 - **Checkpoint dan pemulihan.** Scan ulang di akhir tahap, tombol "Rubikku beda dengan di layar", dan sesi tersimpan di browser.
 - **Latihan per tahap.** Pakai kubus virtual atau rubik asli, tiga tingkat bantuan (Petunjuk, Algoritma, Tunjukkan), dan pilihan kasus F2L, OLL, PLL.
-- **Glosarium.** Notasi yang bisa diperagakan di kubus, daftar istilah, dan daftar algoritma dengan tombol "Latih ini". Istilah di halaman lain terhubung ke definisinya.
+- **Glosarium.** Notasi yang bisa diperagakan di kubus, daftar istilah dengan gambar dan tahap kemunculannya, dan daftar algoritma (termasuk 41 kasus F2L) dengan gambar kasus dan tombol "Latih ini". Istilah di halaman lain terhubung ke definisinya.
 - **Responsif.** Dicek dari lebar 320 sampai 1920 px.
 
 ## Halaman
@@ -38,7 +38,7 @@ Butuh Node.js dan npm.
 ```bash
 npm install
 npm run dev       # server dev
-npm test          # Vitest, 376 test
+npm test          # Vitest, 508 test
 npm run build     # type-check lalu build ke dist/
 npm run preview   # coba hasil build
 ```
@@ -77,7 +77,7 @@ HANDOVER.md   status, infrastruktur, keputusan, dan langkah lanjutan
 
 ## Pengujian
 
-376 test otomatis. Solver LBL dan CFOP masing-masing diuji dengan 10.000 scramble acak, dan tiap tahap harus mencapai targetnya. Validasi kondisi, klasifikasi warna, urutan scan, dan pembuat kasus latihan punya test sendiri.
+508 test otomatis. Solver LBL dan CFOP masing-masing diuji dengan 10.000 scramble acak, dan tiap tahap harus mencapai targetnya. Validasi kondisi, klasifikasi warna, urutan scan, pembuat kasus latihan, dan isi glosarium punya test sendiri.
 
 ## Batasan yang diketahui
 

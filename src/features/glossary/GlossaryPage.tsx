@@ -1,45 +1,21 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { applyAlg, parseAlg, SOLVED } from '../../cube/model'
-import { OLL, OLL_2LOOK_EDGES, PLL } from '../../solver/cfop-algs'
 import { HOLD } from '../../solver/lbl'
-import type { Method } from '../../solver'
 import type { Animation } from '../../ui/CubeView'
 import { Button } from '../../ui/Button'
 import { useStore } from '../../ui/store'
-import { sentence } from '../guide/content'
-import { TERMS } from './terms'
+import { Net } from '../../ui/Net'
+import { CasePicture } from '../guide/CasePicture'
+import { sentence, stagesFor } from '../guide/content'
+import { algGroups, type Row } from './algs'
+import { NOTATION } from './notation'
+import { TERMS, type Term } from './terms'
 
 const CubeView = lazy(() => import('../../ui/CubeView'))
 
 const HELD = applyAlg(SOLVED, HOLD)
 const invert = (moves: string[]) =>
   [...moves].reverse().map((m) => (m.includes('2') ? m.replace("'", '') : m.endsWith("'") ? m.slice(0, -1) : m + "'"))
-
-const NOTATION = [
-  { group: 'Sisi', moves: ['U', "U'", 'U2', 'R', "R'", 'R2', 'F', "F'", 'F2', 'D', "D'", 'D2', 'L', "L'", 'L2', 'B', "B'", 'B2'] },
-  { group: 'Dua lapis dan lapis tengah', moves: ['r', "r'", 'r2', 'f', "f'", 'f2', 'M', "M'", 'M2'] },
-  { group: 'Putar seluruh rubik', moves: ['x', "x'", 'y', "y'", 'y2', 'z2'] },
-]
-
-type Row = { name: string; alg: string; method: Method; stage: number; caseId?: string }
-const lbl = (name: string, alg: string, stage: number): Row => ({ name, alg, method: 'lbl', stage })
-const ALGS: { group: string; rows: Row[] }[] = [
-  {
-    group: 'Layer by layer',
-    rows: [
-      lbl('Sexy move, untuk sudut putih', "R U R' U'", 3),
-      lbl('Masukkan edge ke kanan', "U R U' R' U' F' U F", 4),
-      lbl('Masukkan edge ke kiri', "U' L' U L U F U' F'", 4),
-      lbl('Cross kuning', "F R U R' U' F'", 5),
-      lbl('Sune, untuk muka kuning', "R U R' U R U2 R'", 6),
-      lbl('Tukar sudut kuning', "R' F R' B2 R F' R' B2 R2", 7),
-      lbl('Putar tiga edge kuning', "R U' R U R U R U' R' U' R2", 8),
-    ],
-  },
-  { group: 'OLL 2-look, plus kuning', rows: OLL_2LOOK_EDGES.map((a) => ({ ...a, method: 'cfop', stage: 3, caseId: `edge:${a.name}` })) },
-  { group: 'OLL', rows: OLL.map((a) => ({ ...a, method: 'cfop', stage: 3, caseId: `oll:${a.name}` })) },
-  { group: 'PLL', rows: PLL.map((a) => ({ ...a, method: 'cfop', stage: 4, caseId: `pll:${a.name}` })) },
-]
 
 const practiceHref = (r: Row) =>
   `#/latihan?m=${r.method}&t=${r.stage}${r.caseId ? `&case=${encodeURIComponent(r.caseId)}` : ''}`
@@ -78,7 +54,7 @@ export function GlossaryPage() {
 
   const q = query.trim().toLowerCase()
   const terms = TERMS.filter((t) => !q || `${t.term} ${t.def}`.toLowerCase().includes(q))
-  const algs = ALGS.map((g) => ({ ...g, rows: g.rows.filter((r) => !q || `${g.group} ${r.name} ${r.alg}`.toLowerCase().includes(q)) })).filter((g) => g.rows.length)
+  const algs = (tab === 'Algoritma' ? algGroups() : []).map((g) => ({ ...g, rows: g.rows.filter((r) => !q || `${g.group} ${r.name} ${r.alg}`.toLowerCase().includes(q)) })).filter((g) => g.rows.length)
 
   const finished = play.step >= play.moves.length
 
@@ -110,7 +86,7 @@ export function GlossaryPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tab === 'Istilah' ? 'Cari istilah' : 'Cari nama atau gerakan'}
               aria-label={tab === 'Istilah' ? 'Cari istilah' : 'Cari algoritma'}
-              className="h-10 min-w-0 flex-1 rounded-md border border-border bg-surface px-3 text-sm placeholder:text-muted sm:max-w-72"
+              className="h-10 min-w-[180px] flex-1 rounded-md border border-border bg-surface px-3 text-sm placeholder:text-muted sm:max-w-72"
             />
           )}
         </div>
@@ -129,7 +105,7 @@ export function GlossaryPage() {
                       <Button
                         key={m}
                         aria-pressed={!play.alg && play.title === m}
-                        title={sentence(m)}
+                        title={notationSentence(m)}
                         className="!text-base !font-semibold aria-pressed:!border-text aria-pressed:!bg-bg"
                         onClick={() => show(m, [m], false)}
                       >
@@ -146,9 +122,15 @@ export function GlossaryPage() {
             terms.length ? (
               <dl className="mx-auto max-w-[720px] divide-y divide-border">
                 {terms.map((t) => (
-                  <div key={t.term} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr] sm:gap-6">
+                  <div key={t.term} className="grid gap-2 py-4 sm:grid-cols-[180px_1fr] sm:gap-x-6">
                     <dt className="font-semibold">{t.term}</dt>
-                    <dd className="max-w-[65ch] text-pretty text-[15px] text-muted">{t.def}</dd>
+                    <dd className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                      <div className="min-w-[200px] max-w-[60ch] flex-1 text-pretty">
+                        <p className="text-[15px] text-muted">{t.def}</p>
+                        <p className="mt-1.5 text-[13px] font-medium">{stageLabel(t)}</p>
+                      </div>
+                      <TermPicture term={t} />
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -164,7 +146,12 @@ export function GlossaryPage() {
                     <ul className="divide-y divide-border">
                       {g.rows.map((r) => (
                         <li key={g.group + r.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-                          <div className="min-w-[200px] flex-1">
+                          <div className="grid w-[140px] shrink-0 place-items-center">
+                            <div className={r.kind.startsWith('slot') ? 'w-[230px] [zoom:0.6]' : '[zoom:0.55]'}>
+                              <CasePicture name={r.name} state={r.state} kind={r.kind} />
+                            </div>
+                          </div>
+                          <div className="min-w-[160px] flex-1">
                             <p className="text-sm font-medium">{r.name}</p>
                             <p className="text-[13px] tabular-nums text-muted">{r.alg}</p>
                           </div>
@@ -214,7 +201,7 @@ export function GlossaryPage() {
               <>
                 <div className="flex items-center gap-5">
                   <span className="min-w-[56px] text-[40px] font-semibold leading-none sm:min-w-[72px] sm:text-[56px]">{play.title}</span>
-                  <p className="text-pretty text-sm font-medium sm:text-lg">{sentence(play.title)}</p>
+                  <p className="text-pretty text-sm font-medium sm:text-lg">{notationSentence(play.title)}</p>
                 </div>
                 <Button className="mt-3" onClick={() => show(play.title, play.moves, false)}>Putar ulang</Button>
               </>
@@ -223,6 +210,34 @@ export function GlossaryPage() {
         </aside>
       )}
     </main>
+  )
+}
+
+/** Kalimat z2 di panduan menyebut warna pegangan awal, yang tidak berlaku untuk kubus glosarium. */
+const notationSentence = (m: string) => (m === 'z2' ? 'Putar seluruh rubik setengah lingkaran seperti memutar setir' : sentence(m))
+
+const stageLabel = ({ stages }: Term) =>
+  stages.length
+    ? stages.map(([method, n]) => `${method === 'cfop' ? 'CFOP' : 'LBL'} ${n}: ${stagesFor(method).stages[n - 1].name}`).join(' · ')
+    : 'Muncul di semua tahap'
+
+function TermPicture({ term: { term, picture } }: { term: Term }) {
+  if ('moves' in picture)
+    return (
+      <ol className="flex flex-wrap gap-1" aria-label={`Contoh ${term}`}>
+        {picture.moves.map((m, k) => (
+          <li key={k} className="grid h-8 min-w-9 place-items-center rounded-md border border-border px-1 text-sm font-semibold tabular-nums">{m}</li>
+        ))}
+      </ol>
+    )
+  return 'net' in picture ? (
+    <div className="w-[230px] [zoom:0.65]">
+      <Net state={picture.net} label={`Gambar ${term}`} />
+    </div>
+  ) : (
+    <div className="[zoom:0.6]">
+      <CasePicture name={term} state={picture.top} kind={picture.kind} />
+    </div>
   )
 }
 

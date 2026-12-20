@@ -61,6 +61,13 @@ const SENTENCES: Record<string, string> = {
   f: 'Putar dua lapis depan sekaligus, searah jarum jam', "f'": 'Putar dua lapis depan sekaligus, berlawanan jarum jam', f2: 'Putar dua lapis depan sekaligus, dua kali',
   M: 'Putar lapis tengah (di antara kiri dan kanan) ke bawah, mendekati kamu', "M'": 'Putar lapis tengah (di antara kiri dan kanan) ke atas, menjauh dari kamu', M2: 'Putar lapis tengah (di antara kiri dan kanan) dua kali',
   x: 'Putar seluruh rubik ke atas. Sisi depan naik jadi sisi atas', x2: 'Putar seluruh rubik ke atas dua kali', "x'": 'Putar seluruh rubik ke bawah. Sisi atas turun jadi sisi depan',
+  u: 'Putar dua lapis atas sekaligus ke kiri', "u'": 'Putar dua lapis atas sekaligus ke kanan', u2: 'Putar dua lapis atas sekaligus, dua kali',
+  d: 'Putar dua lapis bawah sekaligus ke kanan', "d'": 'Putar dua lapis bawah sekaligus ke kiri', d2: 'Putar dua lapis bawah sekaligus, dua kali',
+  l: 'Putar dua lapis kiri sekaligus ke bawah, mendekati kamu', "l'": 'Putar dua lapis kiri sekaligus ke atas, menjauh dari kamu', l2: 'Putar dua lapis kiri sekaligus, dua kali',
+  b: 'Putar dua lapis belakang sekaligus, berlawanan jarum jam dilihat dari depan', "b'": 'Putar dua lapis belakang sekaligus, searah jarum jam dilihat dari depan', b2: 'Putar dua lapis belakang sekaligus, dua kali',
+  E: 'Putar lapis tengah mendatar (di antara atas dan bawah) ke kanan', "E'": 'Putar lapis tengah mendatar (di antara atas dan bawah) ke kiri', E2: 'Putar lapis tengah mendatar (di antara atas dan bawah) dua kali',
+  S: 'Putar lapis tengah (di antara depan dan belakang) searah jarum jam', "S'": 'Putar lapis tengah (di antara depan dan belakang) berlawanan jarum jam', S2: 'Putar lapis tengah (di antara depan dan belakang) dua kali',
+  z: 'Putar seluruh rubik searah jarum jam. Sisi atas pindah ke kanan', "z'": 'Putar seluruh rubik berlawanan jarum jam. Sisi atas pindah ke kiri',
   z2: 'Balik seluruh rubik seperti memutar setir setengah lingkaran. Kuning ke atas, hijau tetap di depan',
 }
 

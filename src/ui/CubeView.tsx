@@ -116,7 +116,7 @@ function Cube({ state, unset, ink, animation }: { state: State; unset: string; i
 const FOV = 34
 
 /** Sudut pandang kamera itu vertikal. Di area yang lebih tinggi daripada lebar, lebarkan supaya kubus tetap utuh. */
-function FitToWidth() {
+export function FitToWidth() {
   const { camera, size, invalidate } = useThree()
   useLayoutEffect(() => {
     const cam = camera as PerspectiveCamera

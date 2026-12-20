@@ -47,7 +47,7 @@ Tutorial rubik (video, artikel) mengasumsikan rubik kita sama dengan rubik di la
 **Tidak masuk**
 
 - Tracking gerakan otomatis lewat kamera
-- Rubik selain 3x3 (Pyraminx direncanakan untuk v2, lihat `PYRAMINX.md`)
+- Rubik selain 3x3 (Pyraminx untuk v2, lihat `PYRAMINX.md`; mirror cube baru rencana, lihat `MIRROR.md`)
 - Akun, backend, leaderboard, multiplayer
 - Timer speedcubing
 - Metode Roux, ZZ
@@ -312,7 +312,7 @@ Diperbarui 20 Desember 2026. Semua milestone M1 sampai M6 selesai dan sudah di-d
 
 **Hasil terukur**
 
-- 508 test otomatis lolos (7 file).
+- 572 test otomatis lolos (11 file).
 - Solver LBL dan CFOP masing-masing lolos 10.000 scramble acak, tiap tahap mencapai targetnya.
 - Responsif: sapuan 10 tampilan di 7 lebar (320 sampai 1920px) tanpa overflow horizontal, termasuk scanner di 320 dan 375px.
 - Live di Cloudflare Workers (static assets) dengan custom domain `parity.ridwanafazn.my.id`.

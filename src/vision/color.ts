@@ -2,7 +2,7 @@
 import { FACES, type Face, type State } from '../cube/model'
 
 export type RGB = [number, number, number]
-type Lab = [number, number, number]
+export type Lab = [number, number, number]
 
 export function toLab([r, g, b]: RGB): Lab {
   const lin = (v: number) => {
@@ -18,7 +18,7 @@ export function toLab([r, g, b]: RGB): Lab {
 }
 
 // Terang-gelap paling dipengaruhi bayangan, jadi bobotnya dikurangi.
-const distance = (p: Lab, q: Lab) => Math.hypot(0.6 * (p[0] - q[0]), p[1] - q[1], p[2] - q[2])
+export const distance = (p: Lab, q: Lab) => Math.hypot(0.6 * (p[0] - q[0]), p[1] - q[1], p[2] - q[2])
 
 /** Referensi sebelum center sisi itu di-scan. */
 const DEFAULT_REF: Record<Face, RGB> = {

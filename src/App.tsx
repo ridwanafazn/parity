@@ -4,6 +4,8 @@ import { Resume } from './features/guide/Resume'
 import { GuidePage } from './features/guide/GuidePage'
 import { InputPage } from './features/input/InputPage'
 import { PracticePage } from './features/practice/PracticePage'
+import { PyraPage } from './features/pyraminx/PyraPage'
+import { usePyraminx } from './features/pyraminx/store'
 import { GlossaryPage } from './features/glossary/GlossaryPage'
 import { Mark } from './ui/Mark'
 import { MarkTransition } from './ui/MarkTransition'
@@ -29,6 +31,7 @@ export function App() {
   const hash = useHash()
   const page = PAGES.find((p) => p.hash === hash.split('?')[0]) ?? PAGES[0]
   const { theme, toggleTheme, guide } = useStore()
+  const { puzzle, setPuzzle } = usePyraminx()
   const [askResume, setAskResume] = useState(() => !!useStore.getState().guide?.step)
 
   // Logo motion di setiap pindah halaman. Layout effect, supaya halaman baru tidak sempat terlihat dulu.
@@ -45,10 +48,10 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <header className="flex min-h-14 flex-wrap items-center gap-x-8 gap-y-1 border-b border-border bg-surface px-4 py-2 sm:px-6">
+      <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface px-4 py-2 sm:gap-x-8 sm:px-6">
         <span className="flex items-center gap-2 font-semibold">
           <Mark className="size-6" />
-          Parity
+          <span className={page.hash === '#/' ? 'max-[399px]:sr-only' : undefined}>Parity</span>
         </span>
         <nav aria-label="Utama" className="order-last -mx-1 flex w-full gap-1 sm:order-none sm:mx-0 sm:w-auto">
           {PAGES.map((p) => (
@@ -62,11 +65,29 @@ export function App() {
             </a>
           ))}
         </nav>
+        {page.hash === '#/' && (
+          <div className="ml-auto flex gap-1 rounded-lg border border-border p-1" role="group" aria-label="Jenis puzzle">
+            {(['3x3', 'pyraminx'] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={puzzle === p}
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur()
+                  setPuzzle(p)
+                }}
+                className="h-8 rounded-md px-2.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-bg aria-pressed:text-text"
+              >
+                {p === '3x3' ? '3x3' : 'Pyraminx'}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
-          className="ml-auto grid size-10 place-items-center rounded-md border border-border transition-colors duration-150 hover:border-muted"
+          className={`${page.hash === '#/' ? '' : 'ml-auto '}grid size-10 place-items-center rounded-md border border-border transition-colors duration-150 hover:border-muted`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {theme === 'dark' ? (
@@ -84,6 +105,8 @@ export function App() {
         <GlossaryPage />
       ) : page.hash === '#/latihan' ? (
         <PracticePage key={hash} />
+      ) : puzzle === 'pyraminx' ? (
+        <PyraPage />
       ) : guide && askResume ? (
         <Resume onContinue={() => setAskResume(false)} />
       ) : guide ? (

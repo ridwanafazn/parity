@@ -92,5 +92,26 @@ export function useCamera() {
     })
   }, [])
 
-  return { video, status, devices, deviceId, start, read }
+  /** Warna median di sekitar tiap titik (0..1) pada persegi tengah frame asli (tidak di-mirror). */
+  const sample = useCallback((points: [number, number][]): RGB[] | null => {
+    const v = video.current
+    if (!v || v.readyState < 2 || !v.videoWidth) return null
+    const size = 240
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = size
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    const crop = Math.min(v.videoWidth, v.videoHeight)
+    ctx.drawImage(v, (v.videoWidth - crop) / 2, (v.videoHeight - crop) / 2, crop, crop, 0, 0, size, size)
+    return points.map(([x, y]) => {
+      const half = 6
+      const { data } = ctx.getImageData(Math.round(x * size) - half, Math.round(y * size) - half, half * 2, half * 2)
+      return [0, 1, 2].map((c) => {
+        const values = Array.from({ length: data.length / 4 }, (_, k) => data[k * 4 + c]).sort((a, b) => a - b)
+        return values[values.length >> 1]
+      }) as RGB
+    })
+  }, [])
+
+  return { video, status, devices, deviceId, start, read, sample }
 }

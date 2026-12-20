@@ -4,7 +4,7 @@ Diperbarui 20 Desember 2026. Untuk siapa pun (atau sesi Claude berikutnya) yang 
 
 ## Status singkat
 
-Semua milestone M1 sampai M6 selesai, sudah di-deploy, repo publik, dan sudah masuk portofolio. Tidak ada pekerjaan yang setengah jalan. 508 test lolos. Glosarium (notasi, istilah, gambar kasus, F2L) dan tawaran saat rubik sudah selesai dilengkapi 20 Desember 2026, sudah di-deploy.
+Semua milestone M1 sampai M6 selesai, sudah di-deploy, repo publik, dan sudah masuk portofolio. 572 test lolos. Pyraminx (input manual, scan kamera, panduan) sudah di-deploy 20 Desember 2026, tetapi **belum diuji dengan barang fisik**. Glosarium (notasi, istilah, gambar kasus, F2L) dan tawaran saat rubik sudah selesai dilengkapi 20 Desember 2026, sudah di-deploy.
 
 Satu-satunya risiko besar yang tersisa: **scan webcam belum pernah diuji dengan rubik fisik**. Pengujian memakai kamera simulasi.
 
@@ -38,7 +38,7 @@ Satu-satunya risiko besar yang tersisa: **scan webcam belum pernah diuji dengan 
 ## Cara memeriksa cepat
 
 ```bash
-npm test          # 508 test, sekitar 3 menit
+npm test          # 572 test, sekitar 2 menit
 npm run build     # type-check + build
 ```
 
@@ -49,7 +49,8 @@ Setelah mengubah UI, periksa tampilan di lebar 320, 375, 768, 1280, dan 1920 px,
 1. **Uji scan dengan rubik fisik dan webcam laptop** di beberapa pencahayaan (lampu hangat, siang, redup). Catat stiker yang salah baca, terutama merah vs oranye dan putih vs kuning. Kalibrasi ada di `src/vision/color.ts` (jarak di ruang Lab, bobot L 0,6). Targetnya PRD 5.1: minimal 50 dari 54 stiker benar tanpa koreksi.
 2. Ukur ukuran keberhasilan PRD bagian 9 dengan satu atau dua pemula sungguhan (selesai tanpa tutorial lain, scan di bawah 90 detik).
 3. Opsional: Featured atau urutan atas di portofolio lewat panel admin.
-4. Pyraminx (v2): rencana milestone dan fase ada di `PYRAMINX.md`, belum ada kode.
+4. Pyraminx (v2): rencana milestone dan fase ada di `PYRAMINX.md`. F1 sampai F4 sudah dibuat (`src/pyraminx/`, `src/features/pyraminx/`, `src/vision/pyraminx-color.ts`). Sisa: uji fisik (F3.2, F4.2), lalu F5 dan F6. Data tersimpan di kunci `parity-pyraminx`; warna sisi dibaca dari potongan pusat.
+5. Mirror cube: baru rencana di `MIRROR.md`. Butuh barang fisik untuk fase pertama (R1).
 
 ## Aset
 

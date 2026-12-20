@@ -8,7 +8,7 @@ import { classify, nearest, NO_SAMPLES, type RGB, type Samples } from '../../vis
 import { ORDER } from './order'
 import { GRID, useCamera, type CameraStatus } from './useCamera'
 
-const PROBLEMS: Record<Exclude<CameraStatus, 'idle' | 'starting' | 'live'>, { title: string; body: string }> = {
+export const PROBLEMS: Record<Exclude<CameraStatus, 'idle' | 'starting' | 'live'>, { title: string; body: string }> = {
   denied: { title: 'Izin kamera ditolak', body: 'Klik ikon di kiri alamat situs, ubah Kamera menjadi Izinkan, lalu coba lagi. Atau pakai input manual.' },
   busy: { title: 'Kamera sedang dipakai', body: 'Tutup aplikasi lain yang memakai kamera (Zoom, Meet, OBS), lalu coba lagi.' },
   missing: { title: 'Kamera tidak ditemukan', body: 'Sambungkan webcam lalu coba lagi, atau pakai input manual.' },

@@ -70,6 +70,7 @@ src/
 docs/         banner
 PRD.md        spesifikasi produk dan status implementasi
 PRODUCT.md    ringkasan produk dan prinsip desain
+HANDOVER.md   status, infrastruktur, keputusan, dan langkah lanjutan
 ```
 
 `cube/` dan `solver/` tidak bergantung pada React, jadi bisa diuji terpisah.

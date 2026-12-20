@@ -1,5 +1,7 @@
 # Product
 
+Nama produk: **Parity**. Live di https://parity.ridwanafazn.my.id, kode di https://github.com/ridwanafazn/parity.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -28,7 +30,7 @@ Layar dilihat dari jarak sekitar 70 cm, tangan sibuk. Alur guide harus bisa dipa
 
 ## Capabilities and Constraints
 
-Spesifikasi lengkap dan urutan milestone ada di PRD.md. Bahasa UI: Indonesia; istilah rubik tetap istilah aslinya. Light dan dark mode.
+Spesifikasi lengkap, urutan milestone, dan status implementasi ada di PRD.md. Batasan terbesar: scan dengan rubik fisik belum pernah diuji. Bahasa UI: Indonesia; istilah rubik tetap istilah aslinya. Light dan dark mode.
 
 ## Brand Commitments
 

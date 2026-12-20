@@ -1,7 +1,7 @@
 # PRD: Parity
 
-Status: draft v1.0 untuk direview
-Tanggal: 17 Desember 2026
+Status: v1.0 diimplementasikan dan live di https://parity.ridwanafazn.my.id. Penyimpangan dari rencana awal dan batasan yang diketahui ada di bagian 11.
+Tanggal: 17 Desember 2026 (diperbarui 20 Desember 2026)
 
 ## 1. Ringkasan
 
@@ -26,7 +26,7 @@ Tutorial rubik (video, artikel) mengasumsikan rubik kita sama dengan rubik di la
 ## 2. Pengguna dan platform
 
 - **Pengguna:** pemula total. Belum hafal notasi. Memegang rubik dengan dua tangan sambil melihat layar.
-- **Device utama:** laptop dengan webcam, Chrome atau Edge terbaru, lebar layar 1280px ke atas. Layar lebih kecil tidak boleh rusak, tapi bukan target optimasi v1.
+- **Device utama:** laptop dengan webcam, Chrome atau Edge terbaru, lebar layar 1280px ke atas. Pada implementasi, layar 320 sampai 1920px juga dicek dan tidak overflow (lihat bagian 11).
 - **Bahasa:** Indonesia. Istilah rubik tetap istilah aslinya, dijelaskan di glosarium.
 - **Tema:** light dan dark.
 
@@ -257,7 +257,7 @@ Informasi warna tidak boleh hanya disampaikan lewat warna: saat koreksi stiker, 
 | 3D | three.js lewat react-three-fiber |
 | State | Zustand + persist ke localStorage |
 | Kamera | `getUserMedia` + canvas (butuh localhost atau HTTPS) |
-| Solver | Buatan sendiri di Web Worker |
+| Solver | Buatan sendiri, berjalan di thread utama (lihat bagian 11) |
 | Test | Vitest |
 
 Semua berjalan di browser. Tidak ada backend, gambar kamera tidak pernah keluar dari device.
@@ -266,11 +266,13 @@ Semua berjalan di browser. Tidak ada backend, gambar kamera tidak pernah keluar 
 src/
   cube/       model kubus, gerakan, notasi, validasi        (TS murni)
   solver/     lbl/, cfop/, deteksi tahap                    (TS murni)
-  vision/     sampling frame, klasifikasi warna
-  features/   scan/, guide/, practice/, glossary/
-  ui/         komponen dasar, tema
-  content/    teks tahap, glosarium, tabel algoritma
+  vision/     klasifikasi warna dari sampel kamera
+  practice/   pembuat kasus acak untuk latihan
+  features/   input/, scan/, guide/, practice/, glossary/
+  ui/         kubus 3D, jaring-jaring, logo, transisi, store
 ```
+
+Teks tahap ada di `features/guide/content.ts`, glosarium di `features/glossary/terms.ts`, dan tabel algoritma CFOP di `solver/cfop-algs.ts`.
 
 `cube/` dan `solver/` tidak bergantung pada React, supaya bisa diuji terpisah.
 
@@ -303,3 +305,35 @@ Semuanya v1. Urutan disusun supaya tiap milestone bisa dicoba.
 | Solver per tahap punya kasus tepi yang tidak tertangani | Test scramble massal sebagai syarat lolos M2 dan M4 |
 | CFOP terlalu berat untuk pemula | LBL jadi default, CFOP default ke 2-look |
 | Warna stiker rubik tidak standar | v1 mengasumsikan skema standar (putih lawan kuning, merah lawan oranye, hijau lawan biru), dinyatakan di layar scan |
+
+## 11. Status implementasi
+
+Diperbarui 20 Desember 2026. Semua milestone M1 sampai M6 selesai dan sudah di-deploy.
+
+**Hasil terukur**
+
+- 376 test otomatis lolos (6 file).
+- Solver LBL dan CFOP masing-masing lolos 10.000 scramble acak, tiap tahap mencapai targetnya.
+- Responsif: sapuan 10 tampilan di 7 lebar (320 sampai 1920px) tanpa overflow horizontal, termasuk scanner di 320 dan 375px.
+- Live di Cloudflare Workers (static assets) dengan custom domain `parity.ridwanafazn.my.id`.
+
+**Berbeda dari rencana**
+
+| Rencana | Kenyataan |
+|---|---|
+| Nama kerja "Rubik Live Guide" | Diganti menjadi **Parity**, dengan logo, ikon, splash, dan motion logo saat pindah halaman besar |
+| Solver di Web Worker | Berjalan di thread utama. Cukup cepat, jadi worker belum dibutuhkan |
+| Folder `content/` | Konten ada di `features/guide/content.ts`, `features/glossary/terms.ts`, dan `solver/cfop-algs.ts` |
+| Layar di bawah 1280px bukan target | Dipakai juga dan dicek dari 320px |
+| Kunci localStorage mengikuti nama baru | Tetap `rubik-live-guide` supaya sesi tersimpan pengguna lama tidak hilang |
+
+**Belum terbukti**
+
+- Kriteria terima 5.1 (minimal 50 dari 54 stiker benar di ruangan normal) **belum diuji dengan rubik fisik dan webcam sungguhan**. Pengujian memakai kamera simulasi. Ini risiko terbesar yang tersisa. Koreksi manual dan input manual selalu tersedia sebagai jalan keluar.
+- Ukuran keberhasilan "scan di bawah 90 detik" dan "pemula selesai tanpa tutorial lain" belum diukur dengan pengguna nyata.
+
+**Operasional**
+
+- Repo publik: https://github.com/ridwanafazn/parity
+- Deploy: `npm run deploy`.
+- Email penulis commit tampil di riwayat git publik. Dibiarkan atas keputusan pemilik.

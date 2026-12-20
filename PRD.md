@@ -47,7 +47,7 @@ Tutorial rubik (video, artikel) mengasumsikan rubik kita sama dengan rubik di la
 **Tidak masuk**
 
 - Tracking gerakan otomatis lewat kamera
-- Rubik selain 3x3
+- Rubik selain 3x3 (Pyraminx direncanakan untuk v2, lihat `PYRAMINX.md`)
 - Akun, backend, leaderboard, multiplayer
 - Timer speedcubing
 - Metode Roux, ZZ

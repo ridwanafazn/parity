@@ -70,6 +70,7 @@ src/
 docs/         banner
 PRD.md        spesifikasi produk dan status implementasi
 PRODUCT.md    ringkasan produk dan prinsip desain
+PYRAMINX.md   riset pasar dan rencana Pyraminx (v2)
 HANDOVER.md   status, infrastruktur, keputusan, dan langkah lanjutan
 ```
 

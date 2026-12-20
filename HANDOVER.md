@@ -49,6 +49,7 @@ Setelah mengubah UI, periksa tampilan di lebar 320, 375, 768, 1280, dan 1920 px,
 1. **Uji scan dengan rubik fisik dan webcam laptop** di beberapa pencahayaan (lampu hangat, siang, redup). Catat stiker yang salah baca, terutama merah vs oranye dan putih vs kuning. Kalibrasi ada di `src/vision/color.ts` (jarak di ruang Lab, bobot L 0,6). Targetnya PRD 5.1: minimal 50 dari 54 stiker benar tanpa koreksi.
 2. Ukur ukuran keberhasilan PRD bagian 9 dengan satu atau dua pemula sungguhan (selesai tanpa tutorial lain, scan di bawah 90 detik).
 3. Opsional: Featured atau urutan atas di portofolio lewat panel admin.
+4. Pyraminx (v2): rencana milestone dan fase ada di `PYRAMINX.md`, belum ada kode.
 
 ## Aset
 

@@ -4,6 +4,7 @@ import { Resume } from './features/guide/Resume'
 import { GuidePage } from './features/guide/GuidePage'
 import { InputPage } from './features/input/InputPage'
 import { PracticePage } from './features/practice/PracticePage'
+import { MirrorPage } from './features/mirror/MirrorPage'
 import { PyraPage } from './features/pyraminx/PyraPage'
 import { usePyraminx } from './features/pyraminx/store'
 import { GlossaryPage } from './features/glossary/GlossaryPage'
@@ -67,7 +68,7 @@ export function App() {
         </nav>
         {page.hash === '#/' && (
           <div className="ml-auto flex gap-1 rounded-lg border border-border p-1" role="group" aria-label="Jenis puzzle">
-            {(['3x3', 'pyraminx'] as const).map((p) => (
+            {(['3x3', 'pyraminx', 'mirror'] as const).map((p) => (
               <button
                 key={p}
                 type="button"
@@ -78,7 +79,7 @@ export function App() {
                 }}
                 className="h-8 rounded-md px-2.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-text aria-pressed:bg-bg aria-pressed:text-text"
               >
-                {p === '3x3' ? '3x3' : 'Pyraminx'}
+                {p === '3x3' ? '3x3' : p === 'mirror' ? 'Mirror' : 'Pyraminx'}
               </button>
             ))}
           </div>
@@ -107,6 +108,8 @@ export function App() {
         <PracticePage key={hash} />
       ) : puzzle === 'pyraminx' ? (
         <PyraPage />
+      ) : puzzle === 'mirror' ? (
+        <MirrorPage />
       ) : guide && askResume ? (
         <Resume onContinue={() => setAskResume(false)} />
       ) : guide ? (

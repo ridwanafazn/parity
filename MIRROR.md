@@ -1,6 +1,6 @@
 # Parity: Mirror Cube (rencana)
 
-Status: **baru rencana, belum ada kode.** Disusun 20 Desember 2026. Spesifikasi 3x3 ada di `PRD.md`, Pyraminx di `PYRAMINX.md`.
+Status: **R2 dan R3 sudah dibuat dan tayang, dengan ukuran dari internet. Belum ada uji dengan barang fisik, karena pemilik proyek tidak punya mirror cube.** Disusun 20 Desember 2026. Spesifikasi 3x3 ada di `PRD.md`, Pyraminx di `PYRAMINX.md`.
 
 ## 1. Kenapa mirror cube
 
@@ -14,8 +14,9 @@ Di riset Tokopedia (lihat `PYRAMINX.md` §1), mirror cube ada di urutan 6 dengan
 | Mekanisme | 3x3 dengan satu warna. Potongan dibedakan lewat ukuran, bukan warna | [Wikipedia](https://en.wikipedia.org/wiki/Mirror_Blocks), [Ruwix](https://ruwix.com/twisty-puzzles/3x3x3-rubiks-cube-shape-mods-variations/mirror-blocks-cube/) |
 | Cara selesai | Langkah dan algoritma sama dengan 3x3 | [GAN](https://www.gancube.com/pages/mirror-cube-tutorial) |
 | Lapisan awal | Lapisan paling tipis berperan sebagai sisi putih, lawannya (paling tebal) sebagai kuning | Panduan pemula, lihat [Cubelelo](https://www.cubelelo.com/blogs/cubing/how-to-solve-mirror-cube). Ini kebiasaan, bukan aturan |
-| Orientasi center | Center dianggap persegi, jadi putarannya tidak terlihat (sama seperti 3x3) | **Kesimpulan sendiri, belum diverifikasi.** Cek dengan barang fisik |
-| Tebal lapisan | Enam lapisan luar punya tebal berbeda | **Belum diukur.** Kalau dua tebal sama atau nyaris sama, input dan kalimat panduan harus menyesuaikan |
+| Ukuran | Kubus 57 mm, lapisan tengah 19 mm, lapisan luar berpasangan 9/29, 13/25, 17/21 mm | [Funcubing](http://www.hjreggel.net/fun/fc_mods.html), dibaca. Satu sumber, merek lain bisa beda |
+| Tingkat tebal | 9, 13, 17, 21, 25, 29 mm: naik rata 4 mm, sisi berseberangan berjumlah 7 | Turunan dari baris di atas |
+| Orientasi center | Center berupa persegi 19 mm, jadi putarannya tidak terlihat dari bentuk. Sebagian merek punya stiker bertekstur yang memperlihatkannya | [Funcubing](http://www.hjreggel.net/fun/fc_mods.html). App mengabaikannya, seperti 3x3 |
 
 ## 3. Inti desain: tebal menggantikan warna
 
@@ -51,21 +52,25 @@ Huruf `R` dipakai supaya tidak tertukar dengan `F` milik Pyraminx. Satu fase sel
 | R1.0 | Ukur tebal enam lapisan, cek center, catat susunannya | Tabel ukuran masuk ke §2, klaim center terbukti atau dikoreksi |
 | R1.1 | Purwarupa input cara A | Satu kubus acak terisi dan lolos `validate`. Catat waktu dan jumlah salah baca |
 
+R1 dilewati: tidak ada barang fisik. Ukuran diambil dari internet (§2), dan cara input A langsung dipakai. **Apakah orang bisa menilai tebal 54 stiker dengan benar tetap belum diketahui.** Itu risiko utama fitur ini.
+
 ### R2. Tampilan
 
 | Fase | Isi | Selesai kalau |
 |---|---|---|
-| R2.0 | Pilihan puzzle ketiga dan penyimpanan terpisah (`parity-mirror`) | Sesi 3x3 dan Pyraminx tidak berubah |
-| R2.1 | 3D dengan potongan beda ukuran, satu warna perak | Kubus selesai berbentuk kubus, bentuk setelah diputar sesuai model untuk 18 gerakan |
-| R2.2 | Jaring-jaring dengan angka tebal | Tiap tingkat tebal bisa dibedakan tanpa mengandalkan warna |
+| R2.0 ✅ | Pilihan puzzle ketiga dan penyimpanan terpisah (`parity-mirror`) | Sesi 3x3 dan Pyraminx tidak berubah |
+| R2.1 ✅ | 3D dengan potongan beda ukuran, satu warna perak | Kubus selesai berbentuk kubus, bentuk setelah diputar sesuai model untuk 18 gerakan |
+| R2.2 ✅ | Jaring-jaring dengan angka tebal | Tiap tingkat tebal bisa dibedakan tanpa mengandalkan warna |
 
 ### R3. Panduan (**titik rilis**)
 
 | Fase | Isi | Selesai kalau |
 |---|---|---|
-| R3.0 | Guide memakai solver 3x3, kalimat memakai tebal, instruksi pegang (paling tipis di bawah) | Bisa diikuti sampai selesai di UI, tidak ada teks yang menyebut warna |
-| R3.1 | Checkpoint, ganti metode, sesi tersimpan | Salah putar bisa dipulihkan, muat ulang tidak menghapus progres |
-| R3.2 | Uji dengan mirror cube asli dan deploy | Satu kubus diselesaikan dari awal sampai akhir |
+| R3.0 ✅ | Guide memakai solver 3x3, kalimat memakai tebal, instruksi pegang (paling tipis di atas, lalu dibalik seperti 3x3) | Bisa diikuti sampai selesai di UI, tidak ada teks yang menyebut warna |
+| R3.1 ✅ | Checkpoint, ganti metode, sesi tersimpan | Salah putar bisa dipulihkan, muat ulang tidak menghapus progres |
+| R3.2 ⏳ | Uji dengan mirror cube asli dan deploy | Satu kubus diselesaikan dari awal sampai akhir |
+
+Catatan R2 dan R3: panduan 3x3 (`GuidePage`) dipakai ulang dengan tampilan, jaring-jaring, dan teks sendiri. Teks solver yang menyebut warna diganti tebal (`retext`). Kode: `src/mirror/`, `src/features/mirror/`. Data tersimpan di `parity-mirror`. Checkpoint hanya lewat input manual.
 
 ### R4. Latihan dan glosarium
 
@@ -75,8 +80,8 @@ Huruf `R` dipakai supaya tidak tertukar dengan `F` milik Pyraminx. Satu fase sel
 
 Latihan tahap tidak dibuat ulang: algoritmanya sama dengan 3x3.
 
-## 6. Perlu diputuskan
+## 6. Sisa
 
-1. **Urutan kerja.** Pyraminx masih menunggu uji fisik (F3.2, F4.2) dan deploy. Saran: rilis dulu, baru mulai R1.
-2. **Barang fisik.** R1 tidak bisa dikerjakan tanpa mirror cube. Tanpa ukuran asli, input hanya tebakan.
-3. **Sebutan di UI.** Angka 1 sampai 6, atau kata ("paling tipis" sampai "paling tebal").
+1. **Uji dengan mirror cube asli** (R3.2): arah dan bentuk, waktu mengisi, jumlah salah baca. Butuh orang yang punya barangnya.
+2. Kalau mengisi 54 tebal terbukti terlalu susah, pindah ke cara B (pilih potongan lewat bentuk).
+3. R4: catatan glosarium.

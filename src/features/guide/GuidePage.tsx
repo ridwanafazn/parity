@@ -1,25 +1,43 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { applyAlg, EMPTY, normalize, parseAlg, SOLVED, type State } from '../../cube/model'
 import { METHOD_NAME, solveWith, type SolveConfig } from '../../solver'
 import { CasePicture } from './CasePicture'
 import { Button } from '../../ui/Button'
-import { Net } from '../../ui/Net'
+import { Net as CubeNet } from '../../ui/Net'
 import { playMark } from '../../ui/motion'
 import { WithTerms } from '../../ui/Terms'
 import { useStore } from '../../ui/store'
-import { Checkpoint } from './Checkpoint'
+import type { Animation } from '../../ui/CubeView'
+import { Checkpoint as CubeCheckpoint } from './Checkpoint'
 import { sentence, stagesFor } from './content'
 
 const CubeView = lazy(() => import('../../ui/CubeView'))
+
+type GuideStore = Pick<ReturnType<typeof useStore.getState>, 'setStep' | 'setChecked' | 'setCube' | 'setMode' | 'setGuideOptions' | 'startGuide' | 'endGuide'>
+
+/** Bagian panduan yang berbeda untuk puzzle lain yang isinya 3x3 (mirror cube). */
+export type Skin = {
+  useStore: () => GuideStore
+  View: ComponentType<{ state: State; dark: boolean; animation?: Animation }>
+  Net: ComponentType<{ state: State; label: string }>
+  Case: ComponentType<{ name: string; state: State }>
+  Checkpoint: typeof CubeCheckpoint
+  text: (s: string) => string
+  checkLabel: string
+}
+
+const CUBE: Skin = { useStore, View: CubeView, Net: CubeNet, Case: CasePicture, Checkpoint: CubeCheckpoint, text: (s) => s, checkLabel: 'Cek dengan kamera' }
 
 const SPEEDS = [0.5, 1, 1.5, 2]
 
 type Guide = { start: State; step: number; checked: number } & SolveConfig
 
-export function GuidePage({ guide }: { guide: Guide }) {
+export function GuidePage({ guide, skin = CUBE }: { guide: Guide; skin?: Skin }) {
+  const { View, Net, Case, Checkpoint, text } = skin
   const { start, step: index, checked = 0, method, fullOll = false, fullPll = false } = guide
   const { stages, targets } = stagesFor(method)
-  const { theme, speed, setSpeed, setStep, setChecked, setCube, setMode, setGuideOptions, startGuide, endGuide } = useStore()
+  const { theme, speed, setSpeed } = useStore()
+  const { setStep, setChecked, setCube, setMode, setGuideOptions, startGuide, endGuide } = skin.useStore()
   const [replay, setReplay] = useState(0)
   const [scanning, setScanning] = useState(false)
 
@@ -80,7 +98,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
 
   const switchMethod = () => {
     const other = method === 'cfop' ? 'lbl' : 'cfop'
-    if (!window.confirm(`Panduan dihitung ulang dari kondisi rubikmu sekarang, dengan metode ${METHOD_NAME[other]}. Setelah ini, pegang lagi rubikmu dengan putih di atas dan hijau di depan. Lanjutkan?`)) return
+    if (!window.confirm(text(`Panduan dihitung ulang dari kondisi rubikmu sekarang, dengan metode ${METHOD_NAME[other]}. Setelah ini, pegang lagi rubikmu dengan putih di atas dan hijau di depan. Lanjutkan?`))) return
     startGuide(normalize(states[i]), other)
   }
   const animation = useMemo(() => {
@@ -135,19 +153,19 @@ export function GuidePage({ guide }: { guide: Guide }) {
               <li
                 key={s.name}
                 aria-current={current ? 'step' : undefined}
-                title={s.name}
+                title={text(s.name)}
                 className={`flex h-8 items-center gap-2 rounded-md px-2.5 text-sm font-medium tabular-nums ${
                   current ? 'bg-primary text-on-primary' : num < stage ? 'text-text' : 'text-muted'
                 }`}
               >
                 {num < stage ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={`${s.name}, selesai`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={`${text(s.name)}, selesai`}>
                     <path d="M5 12.5 10 17.5 19 7" />
                   </svg>
                 ) : (
                   <span>{num}</span>
                 )}
-                {current && <span>{s.name}</span>}
+                {current && <span>{text(s.name)}</span>}
               </li>
             )
           })}
@@ -155,20 +173,20 @@ export function GuidePage({ guide }: { guide: Guide }) {
 
         <div className="h-[min(240px,34dvh)] sm:h-[360px] lg:h-auto lg:min-h-0 lg:flex-1">
           <Suspense fallback={<p className="grid h-full place-items-center text-muted">Memuat kubus 3D…</p>}>
-            <CubeView state={states[i]} dark={theme === 'dark'} animation={animation} />
+            <View state={states[i]} dark={theme === 'dark'} animation={animation} />
           </Suspense>
         </div>
 
         <div className="border-t border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
           {atCheckpoint ? (
             <div className="py-4" role="status">
-              <h2 className="text-[28px] font-semibold tracking-tight">Tahap {stage - 1} selesai: {stages[stage - 2].name}</h2>
+              <h2 className="text-[28px] font-semibold tracking-tight">Tahap {stage - 1} selesai: {text(stages[stage - 2].name)}</h2>
               <p className="mt-2 max-w-[65ch] text-pretty text-muted">
-                Rubikmu sekarang harusnya sama dengan yang di layar. Mau dicek dulu pakai kamera sebelum lanjut ke {stages[stage - 1].name}?
+                Rubikmu sekarang harusnya sama dengan yang di layar. Mau dicek dulu sebelum lanjut ke {text(stages[stage - 1].name)}?
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button disabled={i === 0} onClick={() => setStep(i - 1)}>Mundur</Button>
-                <Button onClick={() => setScanning(true)}>Cek dengan kamera</Button>
+                <Button onClick={() => setScanning(true)}>{skin.checkLabel}</Button>
                 <Button className="min-w-40 !border-primary !bg-primary text-on-primary" onClick={() => setChecked(i)} aria-keyshortcuts="Space">
                   Lanjut tanpa cek <span className="ml-2 font-normal opacity-70">Spasi</span>
                 </Button>
@@ -178,7 +196,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
             <>
               <div className="flex min-h-[64px] items-center gap-3 sm:min-h-[76px] sm:gap-5" aria-live="polite">
                 <span className="w-[72px] shrink-0 text-[48px] font-semibold leading-none tabular-nums sm:w-[104px] sm:text-[72px]">{step.move}</span>
-                <p className="text-pretty text-base font-medium sm:text-xl">{sentence(step.move)}</p>
+                <p className="text-pretty text-base font-medium sm:text-xl">{text(sentence(step.move))}</p>
               </div>
               <ol className="mt-2 flex gap-1 overflow-x-auto pb-1" aria-label="Gerakan dalam langkah ini">
                 {chunk.moves.map((m, k) => (
@@ -196,7 +214,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
               </ol>
               <p className="mt-2 min-h-[42px] max-w-[75ch] text-pretty text-sm text-muted">
                 <strong className="font-semibold text-text">Kenapa? </strong>
-                <WithTerms key={chunk.why} text={chunk.why} />
+                <WithTerms key={chunk.why} text={text(chunk.why)} />
               </p>
             </>
           ) : (
@@ -239,22 +257,22 @@ export function GuidePage({ guide }: { guide: Guide }) {
         {step && (
           <div>
             <p className="text-sm text-muted tabular-nums">Tahap {stage} dari {stages.length}, gerakan {i + 1} dari {steps.length}</p>
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight">{stages[stage - 1].name}</h1>
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight">{text(stages[stage - 1].name)}</h1>
             {firstStage > 1 && stage === firstStage && (
               <p className="mt-2 text-pretty text-sm">
-                {firstStage === 2 ? stages[0].name : `Tahap 1 sampai ${firstStage - 1}`} sudah selesai di rubikmu, jadi kita mulai dari sini.
+                {firstStage === 2 ? text(stages[0].name) : `Tahap 1 sampai ${firstStage - 1}`} sudah selesai di rubikmu, jadi kita mulai dari sini.
               </p>
             )}
             {caseName && caseState ? (
               <div className="mt-3">
                 <h2 className="mb-2 text-sm font-medium">Kasus: {caseName}</h2>
-                <CasePicture name={caseName} state={caseState} />
+                <Case name={caseName} state={caseState} />
               </div>
             ) : (
               <>
-                <p className="mt-2 text-pretty text-[15px] text-muted"><WithTerms key={stage} text={stages[stage - 1].goal} /></p>
+                <p className="mt-2 text-pretty text-[15px] text-muted"><WithTerms key={stage} text={text(stages[stage - 1].goal)} /></p>
                 <div className="mt-2 max-w-[150px]">
-                  <Net state={targets[stage - 1]} label={`Target tahap ${stages[stage - 1].name}`} />
+                  <Net state={targets[stage - 1]} label={`Target tahap ${text(stages[stage - 1].name)}`} />
                 </div>
               </>
             )}

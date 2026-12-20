@@ -38,7 +38,7 @@ Butuh Node.js dan npm.
 ```bash
 npm install
 npm run dev       # server dev
-npm test          # Vitest, 572 test
+npm test          # Vitest, 579 test
 npm run build     # type-check lalu build ke dist/
 npm run preview   # coba hasil build
 ```
@@ -66,13 +66,13 @@ src/
   vision/     klasifikasi warna dari sampel kamera
   pyraminx/   model, validasi, warna, geometri, dan solver Pyraminx (TS murni)
   practice/   pembuat kasus acak untuk latihan
-  features/   input/, scan/, guide/, practice/, glossary/, pyraminx/
+  features/   input/, scan/, guide/, practice/, glossary/, pyraminx/, mirror/
   ui/         kubus 3D, jaring-jaring, logo, transisi, store
 docs/         banner
 PRD.md        spesifikasi produk dan status implementasi
 PRODUCT.md    ringkasan produk dan prinsip desain
 PYRAMINX.md   riset pasar dan rencana Pyraminx (v2)
-MIRROR.md     rencana mirror cube
+MIRROR.md     rencana dan status mirror cube
 HANDOVER.md   status, infrastruktur, keputusan, dan langkah lanjutan
 ```
 
@@ -80,7 +80,7 @@ HANDOVER.md   status, infrastruktur, keputusan, dan langkah lanjutan
 
 ## Pengujian
 
-572 test otomatis. Solver LBL dan CFOP masing-masing diuji dengan 10.000 scramble acak, dan tiap tahap harus mencapai targetnya. Validasi kondisi, klasifikasi warna, urutan scan, pembuat kasus latihan, dan isi glosarium punya test sendiri. Pyraminx: solver diuji pada semua kondisi, arah animasi dan urutan scan diuji terhadap model.
+579 test otomatis. Solver LBL dan CFOP masing-masing diuji dengan 10.000 scramble acak, dan tiap tahap harus mencapai targetnya. Validasi kondisi, klasifikasi warna, urutan scan, pembuat kasus latihan, dan isi glosarium punya test sendiri. Pyraminx: solver diuji pada semua kondisi, arah animasi dan urutan scan diuji terhadap model.
 
 ## Batasan yang diketahui
 

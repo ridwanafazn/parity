@@ -4,7 +4,7 @@ import { COLORS, EMPTY_RAW, readColors, type Color, type Raw } from '../../pyram
 export type Method = 'pemula' | 'terpendek'
 export type Guide = { start: Raw; method: Method; step: number; checked: number }
 export type Saved = {
-  puzzle: '3x3' | 'pyraminx'
+  puzzle: '3x3' | 'pyraminx' | 'mirror'
   raw: Raw
   brush: Color
   mode: 'camera' | 'manual'
@@ -17,7 +17,7 @@ export const INITIAL_SAVED: Saved = { puzzle: '3x3', raw: EMPTY_RAW, brush: 'm',
 /** Data tersimpan yang bentuknya rusak tidak boleh membuat app blank. */
 export function sanitize(saved: unknown): Saved {
   const s = { ...INITIAL_SAVED, ...(saved && typeof saved === 'object' ? (saved as Partial<Saved>) : {}) }
-  if (s.puzzle !== 'pyraminx') s.puzzle = '3x3'
+  if (s.puzzle !== 'pyraminx' && s.puzzle !== 'mirror') s.puzzle = '3x3'
   if (typeof s.raw !== 'string' || !/^[mhbk?]{36}$/.test(s.raw)) s.raw = EMPTY_RAW
   if (!COLORS.includes(s.brush)) s.brush = 'm'
   if (s.mode !== 'manual') s.mode = 'camera'

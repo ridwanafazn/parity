@@ -5,6 +5,7 @@ import type { Group, PerspectiveCamera } from 'three'
 import { BODY_HEX, STICKER_HEX } from '../cube/colors'
 import { FACELETS, moveGeometry, type Face, type Move, type State } from '../cube/model'
 import { Button } from './Button'
+import { boxAt } from '../mirror/shape'
 
 function stickerRotation([x, y, z]: number[]): [number, number, number] {
   if (y) return [(-y * Math.PI) / 2, 0, 0]
@@ -52,7 +53,10 @@ function Arrow({ move, color }: { move: Move; color: string }) {
   )
 }
 
-function Cube({ state, unset, ink, animation }: { state: State; unset: string; ink: string; animation?: Animation }) {
+const SILVER = '#C9CCD1'
+
+/** `levels` diisi untuk mirror cube: tebal tiap stiker, dan semuanya satu warna. */
+function Cube({ state, levels, unset, ink, animation }: { state: State; levels?: string; unset: string; ink: string; animation?: Animation }) {
   const group = useRef<Group>(null)
   const elapsed = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
@@ -80,22 +84,33 @@ function Cube({ state, unset, ink, animation }: { state: State; unset: string; i
   })
 
   const moving = (pos: number[]) => !!geo && geo.layers.includes(pos[geo.axis])
-  const cubie = (p: [number, number, number]) => (
-    <mesh key={p.join()} position={p}>
-      <boxGeometry args={[0.98, 0.98, 0.98]} />
-      <meshLambertMaterial color={BODY_HEX} />
-    </mesh>
-  )
+  const cubie = (p: [number, number, number]) => {
+    const box = levels ? boxAt(p, levels) : null
+    return (
+      <mesh key={p.join()} position={box ? (box.center as [number, number, number]) : p}>
+        <boxGeometry args={box ? (box.size.map((v) => v - 0.02) as [number, number, number]) : [0.98, 0.98, 0.98]} />
+        <meshLambertMaterial color={BODY_HEX} />
+      </mesh>
+    )
+  }
   const sticker = (i: number) => {
     const { pos, normal } = FACELETS[i]
+    let at = pos.map((v, k) => v + normal[k] * 0.495)
+    let plane = [0.86, 0.86]
+    let color = state[i] === '?' ? unset : STICKER_HEX[state[i] as Face]
+    if (levels) {
+      const { center, size } = boxAt(pos, levels)
+      const axis = normal.findIndex((v) => v !== 0)
+      at = center.map((v, k) => v + normal[k] * (size[k] / 2 - 0.005))
+      // Sumbu dunia yang jadi lebar dan tinggi bidang setelah diputar menghadap normalnya.
+      const [w, h] = axis === 0 ? [2, 1] : axis === 1 ? [0, 2] : [0, 1]
+      plane = [size[w] - 0.14, size[h] - 0.14]
+      color = state[i] === '?' ? unset : SILVER
+    }
     return (
-      <mesh
-        key={i}
-        position={pos.map((v, k) => v + normal[k] * 0.495) as [number, number, number]}
-        rotation={stickerRotation(normal)}
-      >
-        <planeGeometry args={[0.86, 0.86]} />
-        <meshLambertMaterial color={state[i] === '?' ? unset : STICKER_HEX[state[i] as Face]} />
+      <mesh key={i} position={at as [number, number, number]} rotation={stickerRotation(normal)}>
+        <planeGeometry args={plane as [number, number]} />
+        <meshLambertMaterial color={color} />
       </mesh>
     )
   }
@@ -129,7 +144,7 @@ export function FitToWidth() {
   return null
 }
 
-export default function CubeView({ state, dark, animation }: { state: State; dark: boolean; animation?: Animation }) {
+export default function CubeView({ state, levels, dark, animation }: { state: State; levels?: string; dark: boolean; animation?: Animation }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   return (
     <div className="relative h-full w-full">
@@ -144,7 +159,7 @@ export default function CubeView({ state, dark, animation }: { state: State; dar
         <FitToWidth />
         <ambientLight intensity={2.6} />
         <directionalLight position={[4, 8, 6]} intensity={0.7} />
-        <Cube state={state} unset={dark ? '#3d3d39' : '#b9b9b2'} ink={dark ? '#f0f0ec' : '#171715'} animation={animation} />
+        <Cube state={state} levels={levels} unset={dark ? '#3d3d39' : '#b9b9b2'} ink={dark ? '#f0f0ec' : '#171715'} animation={animation} />
         <OrbitControls ref={controls} enablePan={false} enableZoom={false} />
       </Canvas>
       <Button className="absolute bottom-2 left-3 max-sm:!h-8 max-sm:!px-2 max-sm:!text-xs sm:bottom-3 sm:left-4" onClick={() => controls.current?.reset()}>

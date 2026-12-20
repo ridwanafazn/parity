@@ -38,7 +38,7 @@ Satu-satunya risiko besar yang tersisa: **scan webcam belum pernah diuji dengan 
 ## Cara memeriksa cepat
 
 ```bash
-npm test          # 572 test, sekitar 2 menit
+npm test          # 579 test, sekitar 2 menit
 npm run build     # type-check + build
 ```
 
@@ -50,7 +50,7 @@ Setelah mengubah UI, periksa tampilan di lebar 320, 375, 768, 1280, dan 1920 px,
 2. Ukur ukuran keberhasilan PRD bagian 9 dengan satu atau dua pemula sungguhan (selesai tanpa tutorial lain, scan di bawah 90 detik).
 3. Opsional: Featured atau urutan atas di portofolio lewat panel admin.
 4. Pyraminx (v2): rencana milestone dan fase ada di `PYRAMINX.md`. F1 sampai F4 sudah dibuat (`src/pyraminx/`, `src/features/pyraminx/`, `src/vision/pyraminx-color.ts`). Sisa: uji fisik (F3.2, F4.2), lalu F5 dan F6. Data tersimpan di kunci `parity-pyraminx`; warna sisi dibaca dari potongan pusat.
-5. Mirror cube: baru rencana di `MIRROR.md`. Butuh barang fisik untuk fase pertama (R1).
+5. Mirror cube: input manual, 3D, dan panduan sudah dibuat (`src/mirror/`, `src/features/mirror/`), belum diuji dengan barang fisik. Lihat `MIRROR.md`.
 
 ## Aset
 

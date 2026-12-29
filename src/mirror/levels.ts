@@ -3,14 +3,14 @@
  * Huruf sisi ditentukan dari tingkat tiap center di tangan pengguna, jadi susunan antar merek boleh beda.
  */
 import { FACES, type Face, type State } from '../cube/model'
-import { validate } from '../cube/validate'
+import { cornerFacing, FACE_NAME, validate } from '../cube/validate'
 
 export const LEVELS = ['1', '2', '3', '4', '5', '6'] as const
 export type Level = (typeof LEVELS)[number]
 /** 54 karakter tingkat ('1' sampai '6') atau '?', urutan stiker sama dengan model 3x3. */
 export type Raw = string
 
-export const FACE_NAME: Record<Face, string> = { U: 'atas', R: 'kanan', F: 'depan', D: 'bawah', L: 'kiri', B: 'belakang' }
+export { FACE_NAME }
 /** Center atas selalu tingkat 1: lapisan tipis berperan sebagai putih, jadi pegangan awalnya sama dengan 3x3. */
 export const EMPTY_RAW: Raw = FACES.map((f) => `????${f === 'U' ? '1' : '?'}????`).join('')
 /** Tingkat tiap sisi, urutan U R F D L B. Di mirror cube standar, sisi berseberangan berjumlah 7. */
@@ -68,9 +68,11 @@ export function readLevels(raw: Raw): Reading {
     incomplete: 'Masih ada stiker yang belum diisi.',
     count: 'Tiap tebal harus ada 9.',
     piece: 'Ada potongan yang susunan tebalnya tidak mungkin, atau muncul dua kali. Cek stiker yang disorot.',
-    twist: 'Sepertinya satu sudut terpelintir. Cek tebal sudut-sudutnya.',
+    twist: result.fix
+      ? `Satu sudut terpelintir. Tidak perlu cari yang mana. Pelintir sudut yang disorot sampai ${cornerFacing(result.fix, (f) => `tebal ${centers[FACES.indexOf(f)]}`)}, lalu isi ulang ketiga stikernya.`
+      : 'Ada sudut yang terpelintir dan potongan lain yang salah pasang. Cek lagi tebalnya.',
     flip: 'Sepertinya satu edge terbalik. Cek tebal edge-edgenya.',
     parity: 'Sepertinya dua potongan tertukar. Cek lagi tebalnya.',
   }[result.kind]
-  return { ok: false, message, highlight: result.highlight }
+  return { ok: false, message, highlight: result.fix?.slot ?? result.highlight }
 }

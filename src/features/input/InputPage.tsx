@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
-import { applyAlg, EMPTY, randomScramble, SOLVED, type State } from '../../cube/model'
-import { validate, type Validation } from '../../cube/validate'
+import { STICKER_HEX, STICKER_INK, INITIAL } from '../../cube/colors'
+import { applyAlg, EMPTY, randomScramble, SOLVED, type Face, type State } from '../../cube/model'
+import { cornerName, validate, type TwistFix, type Validation } from '../../cube/validate'
 import { Button } from '../../ui/Button'
 import { EditableNet, Palette } from '../../ui/EditableNet'
 import { playMark } from '../../ui/motion'
@@ -61,7 +62,7 @@ function Status({ state, validation }: { state: State; validation: Validation })
   return (
     <div role="status" className="min-w-[240px] flex-1">
       <h2 className="text-xl font-semibold">
-        {solved ? 'Rubik ini sudah selesai' : validation.ok ? 'Kondisi rubik valid' : validation.kind === 'incomplete' ? 'Isi warna rubikmu' : 'Ada yang belum cocok'}
+        {solved ? 'Rubik ini sudah selesai' : validation.ok ? 'Kondisi rubik valid' : validation.kind === 'incomplete' ? 'Isi warna rubikmu' : validation.kind === 'twist' && validation.fix ? 'Putar satu sudut dulu' : 'Ada yang belum cocok'}
       </h2>
       <p className="mt-1 max-w-[65ch] text-pretty text-muted">
         {solved
@@ -105,8 +106,48 @@ function SolvedOffer({ onScrambled }: { onScrambled: (state: State) => void }) {
   )
 }
 
+/** Satu sudut dilihat lurus dari ujungnya. Sisi atas (atau bawah, untuk sudut bawah) jadi belah ketupat tegak. */
+function CornerPicture({ state, slot, caption }: { state: State; slot: number[]; caption: string }) {
+  const flip = slot[0] < 9 ? 1 : -1 // stiker 0 sampai 8 ada di sisi atas
+  const quads = [[[0, 0], [-35, -20], [0, -40], [35, -20]], [[0, 0], [35, -20], [35, 20], [0, 40]], [[0, 0], [-35, -20], [-35, 20], [0, 40]]]
+  // Sudut bawah dicerminkan tegak, jadi urutan kiri dan kanannya ikut bertukar.
+  const order = flip === 1 ? slot : [slot[0], slot[2], slot[1]]
+  return (
+    <figure className="text-center">
+      <svg viewBox="-38 -43 76 86" className="h-24" aria-hidden="true">
+        {quads.map((q, k) => {
+          const f = state[order[k]] as Face
+          return (
+            <g key={k}>
+              <polygon points={q.map(([x, y]) => `${x},${y * flip}`).join(' ')} fill={STICKER_HEX[f]} stroke="#1A1A1A" strokeWidth="3" strokeLinejoin="round" />
+              <text x={[0, 17.5, -17.5][k]} y={[-20, 10, 10][k] * flip} textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="600" fill={STICKER_INK[f]}>{INITIAL[f]}</text>
+            </g>
+          )
+        })}
+      </svg>
+      <figcaption className="mt-1 text-xs text-muted">{caption}</figcaption>
+    </figure>
+  )
+}
+
+function TwistOffer({ state, fix, onDone }: { state: State; fix: TwistFix; onDone: () => void }) {
+  return (
+    <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex items-center gap-3" role="img" aria-label={`Gambar ${cornerName(fix.slot)} sebelum dan sesudah diputar`}>
+        <CornerPicture state={state} slot={fix.slot} caption="Sekarang" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+        <CornerPicture state={fix.state} slot={fix.slot} caption="Sesudah" />
+      </div>
+      <div className="flex min-w-[220px] max-w-[46ch] flex-1 flex-col items-start gap-3">
+        <p className="text-pretty text-sm text-muted">Sudutnya disorot di jaring-jaring. Kalau seret, putar lapisannya setengah jalan, pelintir sudutnya, lalu kembalikan lapisannya.</p>
+        <Button className={primary} onClick={onDone}>Sudah kuputar</Button>
+      </div>
+    </div>
+  )
+}
+
 export function InputPage() {
-  const { mode, cube, theme, setCube, paint, startGuide } = useStore()
+  const { mode, cube, theme, setCube, setMode, paint, startGuide } = useStore()
 
   const begin = (state: State) => {
     playMark('Menyusun langkahmu')
@@ -119,6 +160,17 @@ export function InputPage() {
         {({ state, validation }) => (
           <>
             <Status state={state} validation={validation} />
+            {!validation.ok && validation.fix && (
+              <TwistOffer
+                state={state}
+                fix={validation.fix}
+                onDone={() => {
+                  // Hasil scan sudah tidak sama dengan rubiknya, jadi lanjut dari input manual.
+                  setCube(validation.fix!.state)
+                  setMode('manual')
+                }}
+              />
+            )}
             {state === SOLVED && <SolvedOffer onScrambled={begin} />}
             {validation.ok && state !== SOLVED && (
               <>
@@ -140,13 +192,14 @@ export function InputPage() {
   return (
     <main className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_460px]">
       <section className="flex min-h-[420px] flex-col lg:min-h-0">
-        <div className="min-h-0 flex-1">
+        <div className="h-[316px] flex-none lg:h-auto lg:min-h-0 lg:flex-1">
           <Suspense fallback={<p className="grid h-full place-items-center text-muted">Memuat kubus 3D…</p>}>
             <CubeView state={cube} dark={theme === 'dark'} />
           </Suspense>
         </div>
         <div className="flex min-h-[104px] flex-wrap items-center gap-4 border-t border-border px-6 py-5">
           <Status state={cube} validation={result} />
+          {!result.ok && result.fix && <TwistOffer state={cube} fix={result.fix} onDone={() => setCube(result.fix!.state)} />}
           {cube === SOLVED && <SolvedOffer onScrambled={begin} />}
           {result.ok && cube !== SOLVED && (
             <div className="flex w-full max-w-[640px] flex-wrap items-end gap-3">
@@ -165,7 +218,7 @@ export function InputPage() {
             Pegang rubik dengan center putih di atas dan center hijau menghadap kamu. Pilih warna, lalu klik stikernya.
           </p>
         </div>
-        <EditableNet state={cube} onPaint={paint} highlight={new Set(result.ok ? [] : result.highlight)} />
+        <EditableNet state={cube} onPaint={paint} highlight={new Set(result.ok ? [] : (result.fix?.slot ?? result.highlight))} />
         <Palette state={cube} />
         <div className="flex flex-wrap gap-2">
           <Button disabled={cube === EMPTY} onClick={() => replace(EMPTY)}>Kosongkan</Button>

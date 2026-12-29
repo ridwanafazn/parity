@@ -87,7 +87,7 @@ export function Scanner({ title, header, expected, children, footer }: Props) {
   const complete = FACES.every((f) => samples[f])
   const validation = validate(state)
   const differs = expected ? new Set([...state].flatMap((s, i) => (s !== '?' && s !== expected[i] ? [i] : []))) : null
-  const highlight = differs ?? new Set(complete && !validation.ok ? validation.highlight : [])
+  const highlight = differs ?? new Set(complete && !validation.ok ? (validation.fix?.slot ?? validation.highlight) : [])
 
   const step = ORDER.find((o) => o.face === selected)
   const centerSeen = live && nearest(live[4], samples)

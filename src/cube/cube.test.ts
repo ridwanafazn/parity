@@ -87,6 +87,28 @@ describe('kondisi mustahil', () => {
     }
   }, 30_000)
 
+  it('sudut terpelintir: satu sudut dipilihkan, dan memutarnya membuat rubik valid', () => {
+    for (let n = 0; n < 500; n++)
+      for (const start of [twist(SOLVED), twist(twist(SOLVED))]) {
+        const s = applyAlg(start, randomScramble())
+        const v = validate(s)
+        if (v.ok || !v.fix) throw new Error('harus ada saran')
+        const { state, slot } = v.fix
+        expect(validate(state)).toEqual({ ok: true })
+        expect([...s].flatMap((c, i) => (c !== state[i] ? [i] : []))).toEqual([...slot].sort((a, b) => a - b))
+      }
+    // Pelintiran di rubik yang selain itu selesai: sudut itulah yang dipilih.
+    expect(validate(twist(SOLVED))).toMatchObject({ fix: { state: SOLVED } })
+    // Kalau edge juga terbalik, memutar sudut saja tidak cukup.
+    expect(validate(flip(twist(SOLVED)))).not.toHaveProperty('fix')
+  })
+
+  it('rubik nyata dengan sudut terpelintir', () => {
+    const v = validate('UUUUUUUUURRRRRBDDFFFFFFFDLBLDRBDFDDDLLLBLLLLFBBBDBRRRB')
+    expect(v).toMatchObject({ kind: 'twist', fix: { slot: [29, 26, 15] } })
+    expect(!v.ok && v.message).toContain('sudut depan-kanan-bawah di tempatnya dengan jari, sampai biru menghadap bawah, kuning menghadap depan, merah menghadap kanan.')
+  })
+
   it('potongan yang muncul dua kali', () => {
     // UF dibuat jadi putih-merah (sama dengan UR), DR jadi kuning-hijau: jumlah warna tetap 9.
     const a = SOLVED.split('')

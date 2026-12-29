@@ -31,7 +31,9 @@ describe('tebal mirror cube', () => {
       ;[a[i], a[j]] = [a[j], a[i]]
       return a.join('')
     }
-    for (const bad of [swap(SOLVED, 7, 19), swap(SOLVED, 8, 9)]) {
+    const twisted = swap(swap(SOLVED, 8, 9), 8, 20)
+    expect(readLevels(paint(twisted))).toMatchObject({ ok: false, highlight: [8, 9, 20], message: expect.stringContaining('sampai tebal 1 menghadap atas') })
+    for (const bad of [swap(SOLVED, 7, 19), swap(SOLVED, 8, 9), twisted]) {
       const r = readLevels(paint(bad))
       expect(r.ok).toBe(false)
       if (!r.ok) expect(r.message).not.toMatch(/warna|putih|merah/i)

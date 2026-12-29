@@ -85,7 +85,7 @@ Guide tidak boleh mulai sebelum semua cek lolos:
 |---|---|
 | Tiap warna tepat 9 | "Merah ada 10, oranye ada 8. Cek stiker yang ditandai." |
 | Semua edge dan sudut ada dan unik | "Potongan merah-hijau muncul dua kali." + sorot lokasinya |
-| Orientasi sudut valid | "Sepertinya satu sudut terpelintir. Putar balik sudut itu dengan tangan, lalu scan lagi." |
+| Orientasi sudut valid | App memilihkan satu sudut (sudut mana pun bisa), menyorotnya, dan menunjukkan arah putarnya. Tombol "Sudah kuputar" melanjutkan tanpa scan ulang. |
 | Orientasi edge valid | "Sepertinya satu edge terbalik." |
 | Paritas permutasi valid | "Sepertinya dua potongan tertukar, mungkin rubik pernah dibongkar." |
 

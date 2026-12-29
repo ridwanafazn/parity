@@ -224,7 +224,7 @@ export function Session({ drill, mode, onNew, onRepeat, onExit }: Props) {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Button disabled={history.length < 2} onClick={undo} aria-keyshortcuts="Backspace">Urungkan</Button>
-                <p className="hidden text-xs text-muted sm:block">Keyboard: tekan hurufnya, tambah Shift untuk tanda ', dua kali untuk 2. Gerakan r dan f (dua lapis) pakai tombol di atas.</p>
+                <p className="hidden text-xs text-muted sm:block">Keyboard: tekan hurufnya, tambah Shift untuk tanda ', dua kali untuk 2. Untuk memutar dua lapis dengan r dan f, pakai tombol di atas.</p>
               </div>
             </div>
           ) : (

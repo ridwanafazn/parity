@@ -10,7 +10,7 @@ import { GRID, useCamera, type CameraStatus } from './useCamera'
 
 export const PROBLEMS: Record<Exclude<CameraStatus, 'idle' | 'starting' | 'live'>, { title: string; body: string }> = {
   denied: { title: 'Izin kamera ditolak', body: 'Klik ikon di kiri alamat situs, ubah Kamera menjadi Izinkan, lalu coba lagi. Atau pakai input manual.' },
-  busy: { title: 'Kamera sedang dipakai', body: 'Tutup aplikasi lain yang memakai kamera (Zoom, Meet, OBS), lalu coba lagi.' },
+  busy: { title: 'Kamera sedang dipakai', body: 'Tutup aplikasi lain yang memakai kamera, misalnya Zoom, Meet, atau OBS, lalu coba lagi.' },
   missing: { title: 'Kamera tidak ditemukan', body: 'Sambungkan webcam lalu coba lagi, atau pakai input manual.' },
   insecure: { title: 'Kamera tidak bisa dibuka di alamat ini', body: 'Browser hanya mengizinkan kamera di localhost atau HTTPS. Buka app dari localhost, atau pakai input manual.' },
   failed: { title: 'Kamera terputus', body: 'Cek sambungan kameranya, lalu coba lagi.' },

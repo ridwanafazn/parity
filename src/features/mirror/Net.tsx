@@ -64,7 +64,7 @@ export function LevelPalette({ raw }: { raw: Raw }) {
   }, [setBrush])
   return (
     <fieldset>
-      <legend className="mb-2 text-[13px] font-medium text-muted">Tebal (1 paling tipis), atau tekan 1 sampai 6</legend>
+      <legend className="mb-2 text-[13px] font-medium text-muted">Tebal, 1 paling tipis. Bisa juga tekan 1 sampai 6</legend>
       <div className="grid grid-cols-3 gap-2">
         {LEVELS.map((l) => (
           <button

@@ -1,7 +1,7 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef, type ComponentRef } from 'react'
-import type { Group, PerspectiveCamera } from 'three'
+import { useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef } from 'react'
+import { CanvasTexture, SRGBColorSpace, type Group, type PerspectiveCamera } from 'three'
 import { BODY_HEX, STICKER_HEX } from '../cube/colors'
 import { FACELETS, moveGeometry, type Face, type Move, type State } from '../cube/model'
 import { Button } from './Button'
@@ -144,6 +144,34 @@ export function FitToWidth() {
   return null
 }
 
+/** Tulisan datar di lantai, menempel di sisi depan dan kanan, supaya jelas pemegang ada di mana. Tidak untuk mirror cube: lapisannya menembus lantai. */
+function FloorText({ text, ink, side }: { text: string; ink: string; side?: boolean }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 160
+    const ctx = canvas.getContext('2d')!
+    ctx.font = '600 116px Figtree, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = ink
+    ctx.fillText(text, 512, 84)
+    const t = new CanvasTexture(canvas)
+    t.colorSpace = SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }, [text, ink])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <group rotation={[0, side ? Math.PI / 2 : 0, 0]}>
+      <mesh position={[0, -1.55, 1.9]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[3.2, 0.5]} />
+        <meshBasicMaterial map={texture} transparent />
+      </mesh>
+    </group>
+  )
+}
+
 export default function CubeView({ state, levels, dark, animation }: { state: State; levels?: string; dark: boolean; animation?: Animation }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   return (
@@ -154,15 +182,17 @@ export default function CubeView({ state, levels, dark, animation }: { state: St
         camera={{ position: [5.2, 4.4, 6.6], fov: FOV }}
         className="cursor-grab active:cursor-grabbing"
         role="img"
-        aria-label="Tampilan 3D rubik"
+        aria-label="Tampilan 3D rubik, dilihat dari posisi pemegang sedikit dari kanan atas"
       >
         <FitToWidth />
         <ambientLight intensity={2.6} />
         <directionalLight position={[4, 8, 6]} intensity={0.7} />
         <Cube state={state} levels={levels} unset={dark ? '#3d3d39' : '#b9b9b2'} ink={dark ? '#f0f0ec' : '#171715'} animation={animation} />
+        {!levels && <FloorText text="Depanmu" ink={dark ? '#f0f0ec' : '#171715'} />}
+        {!levels && <FloorText text="Kananmu" ink={dark ? '#f0f0ec' : '#171715'} side />}
         <OrbitControls ref={controls} enablePan={false} enableZoom={false} />
       </Canvas>
-      <Button className="absolute bottom-2 left-3 max-sm:!h-8 max-sm:!px-2 max-sm:!text-xs sm:bottom-3 sm:left-4" onClick={() => controls.current?.reset()}>
+      <Button className="absolute left-3 top-2 max-sm:!h-8 max-sm:!px-2 max-sm:!text-xs sm:left-4 sm:top-3" onClick={() => controls.current?.reset()}>
         Reset sudut pandang
       </Button>
     </div>
